@@ -101,7 +101,7 @@ export default function App() {
     Array<{ id: string; text: string; tone: string }>
   >([]);
 
-  // Elderglen Online World Add-on State
+  // Elderglen: Shattered Realms —— Online World Add-on State
   const [roomId, setRoomId] = useState<string>(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('room') || 'expanse-alpha';
@@ -323,7 +323,7 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [phase]);
 
-  // Mount Elderglen Online World Plugin
+  // Mount Elderglen: Shattered Realms —— Online World Plugin
   useEffect(() => {
     if (phase !== 'playing') return;
 
@@ -595,7 +595,7 @@ export default function App() {
             saveLocalPlayerState(imported);
             engineRef.current?.teleportToZone(imported.currentZone || 'sunhaven');
             setPhase('playing');
-            pushNotice(`Imported ${imported.avatar.name} into Elderglen`, 'epic');
+            pushNotice(`Imported ${imported.avatar.name} into Elderglen: Shattered Realms —— Online World`, 'epic');
           }}
         />
       )}

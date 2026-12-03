@@ -247,7 +247,7 @@ export const AvatarStudio: React.FC<AvatarStudioProps> = ({
           className="flex-1 min-h-[44px] rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
         >
           <Check className="w-4 h-4" />
-          Enter Elderglen
+          Enter Elderglen: Shattered Realms —— Online World
         </button>
       </div>
     </div>

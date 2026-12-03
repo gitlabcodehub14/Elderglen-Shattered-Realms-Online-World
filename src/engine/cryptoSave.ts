@@ -131,7 +131,7 @@ export async function importCharacterEnvelope(
 
   const candidate = (parsed.state || parsed) as PlayerState;
   if (!candidate?.avatar || !candidate?.skills) {
-    throw new Error('Unrecognized Elderglen save file');
+    throw new Error('Unrecognized Elderglen: Shattered Realms —— Online World save file');
   }
   return candidate;
 }

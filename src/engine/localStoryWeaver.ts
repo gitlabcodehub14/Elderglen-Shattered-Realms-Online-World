@@ -20,7 +20,7 @@ export interface DialogueTurn {
 
 const THREAD_THEMES = [
   'The Fractured Meridian',
-  'Roots of Elderglen',
+  'Roots of Elderglen: Shattered Realms —— Online World',
   'Embers of Siltstone Basin',
   'Oath of Frostspire',
   'Echoes Across the Rift',
@@ -71,8 +71,8 @@ export function weaveDynamicQuest(player: PlayerState, npc: NpcDef): QuestDef {
       giverNpcId: npc.id,
       giverName: npc.name,
       zoneId: targetNpc.zoneId,
-      narrativeHook: `${npc.name} entrusted you with an Elderglen cipher for ${targetNpc.name} (${targetNpc.role}) in ${targetZoneName}.`,
-      dialoguePrompt: `"Seek out ${targetNpc.name} in ${targetZoneName}. Uniting voices across Elderglen sharpens our path forward."`,
+      narrativeHook: `${npc.name} entrusted you with an Elderglen: Shattered Realms —— Online World cipher for ${targetNpc.name} (${targetNpc.role}) in ${targetZoneName}.`,
+      dialoguePrompt: `"Seek out ${targetNpc.name} in ${targetZoneName}. Uniting voices across Elderglen: Shattered Realms —— Online World sharpens our path forward."`,
       objective: {
         kind: 'talk',
         targetId: targetNpc.id,
@@ -166,7 +166,7 @@ export function weaveDynamicQuest(player: PlayerState, npc: NpcDef): QuestDef {
       giverName: npc.name,
       zoneId: npc.zoneId,
       narrativeHook: `${npc.name} believes your crafting mastery is ready to produce ${resItem.name}.`,
-      dialoguePrompt: `"Open your Codex Craft Web and forge ${resItem.name}. True explorers shape Elderglen with their own hands."`,
+      dialoguePrompt: `"Open your Codex Craft Web and forge ${resItem.name}. True explorers shape Elderglen: Shattered Realms —— Online World with their own hands."`,
       objective: {
         kind: 'craft',
         targetId: rec.resultItemId,
@@ -291,7 +291,7 @@ export async function generateNpcDialogue(
     try {
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 3200);
-      const sysPrompt = `You are ${npc.name} (${npc.role}, faction ${npc.faction}) in Elderglen: Shattered Expanse. Personality: ${npc.personality}. Speak concisely in 2-3 atmospheric sentences to ${player.avatar.name} (Level ${player.level}, wielding ${weapon?.name || 'blade'}).`;
+      const sysPrompt = `You are ${npc.name} (${npc.role}, faction ${npc.faction}) in Elderglen: Shattered Realms —— Online World. Personality: ${npc.personality}. Speak concisely in 2-3 atmospheric sentences to ${player.avatar.name} (Level ${player.level}, wielding ${weapon?.name || 'blade'}).`;
       const prompt = userMessage?.trim()
         ? `Traveler asks: "${userMessage}". Respond in character.`
         : `Greet the traveler (${npcTalkCount} visits) and share lore of ${npc.zoneId}.`;
@@ -336,7 +336,7 @@ export async function generateNpcDialogue(
     if (q.includes('boss') || q.includes('monster') || q.includes('danger')) {
       reply = `"Every wild region binds its beasts to strict ancestral territories—they will never cross into Sunhaven Bastion's wards," ${npc.name} explains. "Keep your ${weapon?.name || 'weapon'} honed, ${player.avatar.name}; your ${topSkillDef?.name || 'craft'} mastery will carry you through."`;
     } else if (q.includes('craft') || q.includes('item') || q.includes('shop') || q.includes('skill')) {
-      reply = `"Everything in Elderglen forms a living web," ${npc.name} replies. "Herbs feed Alchemy, ores feed Bladesmithing, and your Barter skill turns guild coin into stronger relics. Open your Codex anytime to trace every recipe."`;
+      reply = `"Everything in Elderglen: Shattered Realms —— Online World forms a living web," ${npc.name} replies. "Herbs feed Alchemy, ores feed Bladesmithing, and your Barter skill turns guild coin into stronger relics. Open your Codex anytime to trace every recipe."`;
     } else if (q.includes('story') || q.includes('quest') || q.includes('who') || q.includes('lore')) {
       reply = `"Our chronicle has no final page, ${player.avatar.name}. You have already spoken with ${Math.max(1, totalNpcsMet)} souls across the frontier. Every new ally unlocks deeper chapters in ${thread}."`;
     } else {
@@ -352,7 +352,7 @@ export async function generateNpcDialogue(
       .map((id) => NPCS.find((n) => n.id === id)?.name)
       .filter(Boolean)
       .join(' or ');
-    reply = `"Good to cross paths again in Elderglen, ${player.avatar.name} (Chapter ${player.story.sagaChapter})." ${npc.name} studies your ${weapon?.name || 'gear'}. "Your ${topSkillDef?.name || 'skill'} stands at Lv ${topSkill?.[1]?.level || 1}. Have you traded words with ${referrals || 'the other wardens'} lately? Each voice opens new paths."`;
+    reply = `"Good to cross paths again in Elderglen: Shattered Realms —— Online World, ${player.avatar.name} (Chapter ${player.story.sagaChapter})." ${npc.name} studies your ${weapon?.name || 'gear'}. "Your ${topSkillDef?.name || 'skill'} stands at Lv ${topSkill?.[1]?.level || 1}. Have you traded words with ${referrals || 'the other wardens'} lately? Each voice opens new paths."`;
   }
 
   return {
@@ -361,7 +361,7 @@ export async function generateNpcDialogue(
     offeredQuest,
     readyQuestsToTurnIn,
     loreUnlocked: npcTalkCount === 1 ? `Met ${npc.name} (${npc.faction}) — ${npc.role}` : undefined,
-    engineLabel: 'Elderglen Offline Story Weaver',
+    engineLabel: 'Elderglen: Shattered Realms —— Online World Offline Story Weaver',
   };
 }
 

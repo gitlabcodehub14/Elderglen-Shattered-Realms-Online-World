@@ -1,7 +1,9 @@
 {
-  "name": "react-example",
+  "name": "elderglen-shattered-realms-online-world",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.1.0",
+  "versionName": "1.1.0",
+  "versionCode": 2,
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
@@ -10,7 +12,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "generate:packages": "python3 scripts/generate_packages.py"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { Upload, Compass, ShieldCheck, Sparkles, Globe } from 'lucide-react';
+import { Upload, Compass, ShieldCheck, Sparkles, Globe, Download } from 'lucide-react';
 import { importCharacterEnvelope } from '../engine/cryptoSave';
 import type { PlayerState } from '../types/game';
 import { PWAInstallButton } from './PWAInstallBanner';
+import { DownloadsModal } from './DownloadsModal';
 
 interface TitleScreenProps {
   hasSavedCharacter: boolean;
@@ -25,6 +26,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [importError, setImportError] = useState('');
   const [passphraseModal, setPassphraseModal] = useState<{ raw: string } | null>(null);
   const [passphrase, setPassphrase] = useState('');
+  const [showDownloads, setShowDownloads] = useState(false);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -64,21 +66,31 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <div className="flex items-center justify-between pointer-events-auto">
         <div className="flex items-center gap-2.5 text-xs text-slate-300 font-medium tracking-wide">
           <Compass className="w-4 h-4 text-amber-400 shrink-0" />
-          <span>Elderglen 3D/2.5D World</span>
+          <span>Elderglen: Shattered Realms —— Online World 3D/2.5D World</span>
           <span aria-hidden="true">·</span>
           <span className="text-sky-300 font-semibold">Online World Plugin</span>
           <span aria-hidden="true">·</span>
           <span>Live &amp; Offline Narrative</span>
         </div>
-        <PWAInstallButton />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowDownloads(true)}
+            className="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Download APK / IPA</span>
+          </button>
+          <PWAInstallButton />
+        </div>
       </div>
 
       <div className="max-w-xl my-auto pointer-events-auto">
         <div className="mb-4">
           <svg
-            viewBox="0 0 460 96"
+            viewBox="0 0 540 96"
             className="w-full max-w-lg h-auto"
-            aria-label="Elderglen: Shattered Expanse"
+            aria-label="Elderglen: Shattered Realms —— Online World"
           >
             <defs>
               <linearGradient id="elderglenGold" x1="0" y1="0" x2="1" y2="0">
@@ -107,9 +119,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               fontFamily="Plus Jakarta Sans, sans-serif"
               fontSize="12.5"
               fontWeight="600"
-              letterSpacing="4"
+              letterSpacing="3"
             >
-              SHATTERED EXPANSE · ONLINE WORLD
+              SHATTERED REALMS —— ONLINE WORLD
             </text>
           </svg>
         </div>
@@ -145,6 +157,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           >
             <Upload className="w-4 h-4 text-sky-400" />
             Import Save (.elderglen)
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowDownloads(true)}
+            className="min-h-[48px] px-5 py-3 rounded-lg bg-emerald-700/80 hover:bg-emerald-600 text-white border border-emerald-500/50 text-sm font-medium flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Download className="w-4 h-4 text-emerald-300" />
+            Download APK / IPA / PC
           </button>
           <input
             ref={fileInputRef}
@@ -218,6 +238,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </form>
         </div>
       )}
+
+      {showDownloads && <DownloadsModal onClose={() => setShowDownloads(false)} />}
     </div>
   );
 };

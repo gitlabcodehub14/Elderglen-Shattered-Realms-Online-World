@@ -16,7 +16,7 @@ export interface OnlineWorldCallbacks {
 }
 
 /**
- * Elderglen Online World Plugin
+ * Elderglen: Shattered Realms —— Online World Plugin
  * Encapsulates real-time multiplayer synchronization, network boss raids,
  * realm room management, and server-side narrative AI forwarding.
  */

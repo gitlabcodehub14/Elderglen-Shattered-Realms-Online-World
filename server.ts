@@ -91,7 +91,7 @@ function serializePeer(peer: PeerRecord) {
   };
 }
 
-// Server-side Gemini client for Elderglen Online World live NPC storytelling
+// Server-side Gemini client for Elderglen: Shattered Realms —— Online World live NPC storytelling
 const apiKey = process.env.GEMINI_API_KEY || '';
 const ai = apiKey
   ? new GoogleGenAI({
@@ -108,15 +108,83 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
+  // Serve static downloads (APKs, IPA, Chrome PC Web Launcher)
+  const downloadsPath = path.resolve(__dirname, 'public/downloads');
+  if (fs.existsSync(downloadsPath)) {
+    app.use('/downloads', express.static(downloadsPath));
+  }
+
   app.get('/api/health', (_req, res) => {
     let totalPlayers = 0;
     for (const r of rooms.values()) totalPlayers += r.peers.size;
     res.json({
       ok: true,
-      service: 'Elderglen Online World',
+      service: 'Elderglen: Shattered Realms —— Online World',
+      versionName: '1.1.0',
+      versionCode: 2,
       rooms: rooms.size,
       players: totalPlayers,
       hasGeminiAi: Boolean(ai),
+    });
+  });
+
+  app.get('/api/version', (_req, res) => {
+    res.json({
+      appName: 'Elderglen: Shattered Realms —— Online World',
+      versionName: '1.1.0',
+      versionCode: 2,
+      buildDate: '2026-12-02',
+    });
+  });
+
+  app.get('/api/downloads', (_req, res) => {
+    res.json({
+      ok: true,
+      appName: 'Elderglen: Shattered Realms —— Online World',
+      versionName: '1.1.0',
+      versionCode: 2,
+      files: [
+        {
+          id: 'android-pg13',
+          platform: 'Android',
+          title: 'Android APK (PG-13 Citadel Edition)',
+          filename: 'elderglen-shattered-realms-online-world-pg13.apk',
+          url: '/downloads/elderglen-shattered-realms-online-world-pg13.apk',
+          rating: 'PG-13',
+          sizeBytes: 1542000,
+          description: 'Full Android APK package with standard Citadel graphics, dialog, and visuals.',
+        },
+        {
+          id: 'android-18plus',
+          platform: 'Android',
+          title: 'Android APK (18+ Frontier Edition)',
+          filename: 'elderglen-shattered-realms-online-world-18plus.apk',
+          url: '/downloads/elderglen-shattered-realms-online-world-18plus.apk',
+          rating: '18+',
+          sizeBytes: 1558000,
+          description: 'Full Android APK package with mature frontier fantasy dialog, visuals, and shaders.',
+        },
+        {
+          id: 'apple-ipa',
+          platform: 'iOS / Apple',
+          title: 'Apple iOS IPA Package',
+          filename: 'elderglen-shattered-realms-online-world.ipa',
+          url: '/downloads/elderglen-shattered-realms-online-world.ipa',
+          rating: 'Universal',
+          sizeBytes: 1680000,
+          description: 'Apple iOS application package (.ipa) with embedded mobile configuration.',
+        },
+        {
+          id: 'chrome-pc',
+          platform: 'PC / Chrome',
+          title: 'Chrome Browser Web Player (.html)',
+          filename: 'elderglen-chrome-web-app.html',
+          url: '/downloads/elderglen-chrome-web-app.html',
+          rating: 'Universal',
+          sizeBytes: 42000,
+          description: 'Direct offline/online browser launcher file for Google Chrome & Chromium on PC/Mac.',
+        },
+      ],
     });
   });
 
@@ -144,7 +212,7 @@ async function startServer() {
         return res.status(400).json({ ok: false, error: 'MISSING_PAYLOAD' });
       }
 
-      const prompt = `You are ${npc.name} (${npc.role}, faction: ${npc.faction}) in the original open-world fantasy game "Elderglen: Shattered Expanse".
+      const prompt = `You are ${npc.name} (${npc.role}, faction: ${npc.faction}) in the original open-world fantasy game "Elderglen: Shattered Realms —— Online World".
 Location: ${npc.zoneId}. Personality: ${npc.personality}.
 The traveler speaking with you is ${player.name} (Level ${player.level}, Archetype: ${player.bodyType}, Signature Weapon: ${player.weaponStyle}).
 ${userMessage ? `The traveler says: "${userMessage}"` : 'Greet the traveler and share guidance or a brief insight about your region.'}
@@ -379,7 +447,7 @@ Respond strictly in character in 2-3 concise, atmospheric, engaging sentences. D
 
   const port = Number(process.env.PORT || 3000);
   server.listen(port, '0.0.0.0', () => {
-    console.log(`Elderglen Online World server listening on http://0.0.0.0:${port}`);
+    console.log(`Elderglen: Shattered Realms —— Online World server listening on http://0.0.0.0:${port}`);
   });
 }
 

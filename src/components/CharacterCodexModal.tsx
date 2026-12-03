@@ -29,6 +29,7 @@ import type {
   ZoneId,
 } from '../types/game';
 import { RealmBrowser } from './RealmBrowser';
+import { DownloadsModal } from './DownloadsModal';
 
 interface CharacterCodexModalProps {
   initialTab: string;
@@ -77,6 +78,7 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
   const [inspectedPeer, setInspectedPeer] = useState<MultiplayerPeer | null>(null);
   const [exportPassphrase, setExportPassphrase] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
+  const [showDownloads, setShowDownloads] = useState(false);
 
   const bonuses = getSkillBonusSummary(player);
   const wpn = ITEM_BY_ID[player.equipped.weaponId];
@@ -131,6 +133,14 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowDownloads(true)}
+              className="min-h-[40px] px-3.5 py-2 rounded-lg bg-emerald-700/80 hover:bg-emerald-600 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Get App (APK/IPA)</span>
+            </button>
             <button
               type="button"
               onClick={onEditAvatar}
@@ -405,6 +415,26 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
 
           {tab === 'realms' && (
             <div className="space-y-6">
+              <div className="rounded-xl border border-sky-800/40 bg-gradient-to-r from-sky-950/40 to-slate-900/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-semibold text-white flex items-center gap-2">
+                    <Globe className="w-4 h-4 text-sky-400" />
+                    Play on Mobile &amp; PC (Android APKs, iOS IPA, Chrome)
+                  </div>
+                  <p className="text-xs text-slate-300 mt-1">
+                    Connect to this same online world from Android (PG-13 or 18+ APK), Apple iOS (.ipa), or PC Google Chrome.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowDownloads(true)}
+                  className="min-h-[38px] px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Get Downloads
+                </button>
+              </div>
+
               <RealmBrowser
                 currentRoomId={roomId}
                 isOnlineConnected={isOnlineConnected}
@@ -584,10 +614,29 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
                   </label>
                 </div>
               </div>
+
+              <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
+                <h3 className="text-sm font-semibold text-white flex items-center justify-between">
+                  <span>Client &amp; Mobile Downloads</span>
+                  <span className="text-[10px] text-amber-400 font-mono">v1.1.0 (Build 2)</span>
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Download standalone packages for Android (PG-13 or 18+ APK), Apple iOS (.ipa), or Google Chrome PC launcher (.html).
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowDownloads(true)}
+                  className="min-h-[40px] px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  View &amp; Download App Packages
+                </button>
+              </div>
             </div>
           )}
         </div>
       </div>
+      {showDownloads && <DownloadsModal onClose={() => setShowDownloads(false)} />}
     </div>
   );
 };
