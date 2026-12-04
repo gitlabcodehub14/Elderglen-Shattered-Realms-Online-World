@@ -1,6 +1,33 @@
 import type { PlatformKind, PlayerState } from '../types/game';
+import { createStarterCompanion } from './companionSystem';
 
 const STORAGE_KEY = 'elderglen_save_v1';
+
+function normalizePlayerState(state: PlayerState): PlayerState {
+  const hasCompanions = Array.isArray(state.companions) && state.companions.length > 0;
+  const starterKin = createStarterCompanion();
+  const companions = hasCompanions ? state.companions : [starterKin];
+  const activeCompanionUid =
+    state.activeCompanionUid !== undefined
+      ? state.activeCompanionUid
+      : companions[0]?.uid || null;
+
+  const hasPrisms = state.inventory?.some((i) => i.itemId === 'item-binding-prism');
+  const inventory = hasPrisms
+    ? state.inventory
+    : [...(state.inventory || []), { itemId: 'item-binding-prism', quantity: 5 }];
+
+  return {
+    ...state,
+    companions,
+    activeCompanionUid,
+    inventory,
+    settings: {
+      ...state.settings,
+      onlineMode: state.settings?.onlineMode ?? true,
+    },
+  };
+}
 
 export function detectPlatform(): PlatformKind {
   if (typeof navigator === 'undefined') return 'Desktop';
@@ -25,7 +52,7 @@ export function loadLocalPlayerState(): PlayerState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PlayerState;
     if (!parsed || !parsed.avatar || !parsed.skills) return null;
-    return parsed;
+    return normalizePlayerState(parsed);
   } catch {
     return null;
   }
@@ -126,12 +153,12 @@ export async function importCharacterEnvelope(
     );
     const decoded = JSON.parse(new TextDecoder().decode(plainBuf)) as PlayerState;
     if (!decoded?.avatar || !decoded?.skills) throw new Error('Invalid save payload');
-    return decoded;
+    return normalizePlayerState(decoded);
   }
 
   const candidate = (parsed.state || parsed) as PlayerState;
   if (!candidate?.avatar || !candidate?.skills) {
     throw new Error('Unrecognized Elderglen: Shattered Realms —— Online World save file');
   }
-  return candidate;
+  return normalizePlayerState(candidate);
 }

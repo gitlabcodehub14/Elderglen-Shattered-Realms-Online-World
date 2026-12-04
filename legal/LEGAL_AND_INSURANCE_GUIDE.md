@@ -1,46 +1,20 @@
-# Developer Legal, Insurance & Multi-Platform Risk Protection Guide
+# Publisher Legal, Risk & Privacy Shield Guide
 
-> **Important Disclaimer:** This guide provides operational risk-management and compliance guidance for independent developers—it is not formal legal counsel or insurance underwriting. No legal document or software gate guarantees total immunity from lawsuits or regulatory enforcement. Consult a licensed technology/gaming attorney and a commercial insurance broker prior to large-scale commercial release.
-
----
-
-## 1. Entity Formation & Personal Asset Shielding
-
-- **Form a Limited Liability Entity (LLC):** Publishing on Google Play, Apple App Store, and web portals through a registered business entity (e.g., **Doggybeard1-Enterprises LLC**) helps separate personal assets from business liabilities, lawsuits, regulatory fines, and platform claims when corporate formalities are properly maintained.
-- **Dedicated Business Accounts & D-U-N-S Number:** Obtain a **D-U-N-S Number** (mandatory for **Apple Developer Organization** and **Google Play Organization** accounts) and maintain a dedicated business bank account and email (`work.ryan.wright@gmail.com`).
+> **Disclaimer:** Operational risk-management reference only; not formal legal counsel. Consult qualified legal and insurance counsel prior to commercial store launch.
 
 ---
 
-## 2. Recommended Commercial Insurance Policies
+## 1. Studio Isolation & Privacy Protection
 
-Because **Elderglen: Shattered Realms —— Online World** now includes **real-time WebSocket multiplayer, live chat, AI dialogue proxying, and dual PG-13 / 18+ builds**, speak with a commercial tech insurance broker regarding:
-
-1. **Errors & Omissions (E&O) / Tech Professional & Media Liability Insurance:**
-   - Covers claims alleging software defects, service outages, copyright/trademark/media liability disputes, and IP defense costs.
-2. **Cyber Liability Insurance (Critical for Online Multiplayer):**
-   - Covers incident response, regulatory inquiries, breach notification costs, and DDoS/security incidents on multiplayer WebSocket servers (`/ws`) or Gemini API proxies (`/api/ai/dialogue`).
-3. **Commercial General Liability (CGL) / Business Owner's Policy (BOP):**
-   - Baseline commercial coverage for general claims and defense obligations.
+- **Operating Entity:** Distribute store builds under a dedicated studio organization (e.g., **Elderglen Interactive LLC**) rather than personal legal names or personal email accounts.
+- **Automated PII Scrubbing:** Public repositories, client JS bundles, APKs, IPAs, Chrome HTML launchers, and `Legal.zip` never embed raw developer names or personal email addresses.
+- **Salt & Pepper Verification:** Verification tokens and session digests combine random 128-bit salts with an environment-isolated `PRIVACY_PEPPER` secret stored strictly on the server (never shipped in downloadable files).
 
 ---
 
-## 3. Compliance Safeguards Built Into This Project
+## 2. Core Technical Safeguards
 
-1. **Dual-Rating Separation (PG-13 vs. 18+):**
-   - **PG-13 Citadel Edition (`com.elderglen.shatteredrealms.onlineworld`):** Complies with Google Play and Apple App Store PG-13 content expectations.
-   - **18+ Frontier Edition (`com.elderglen.shatteredrealms.onlineworld.frontier`):** Protected behind a mandatory **18+ Age Verification & Legal Waiver Modal** (`POST /api/verify-age-18plus` + `/api/download/18plus-apk?verified=true`) blocking unverified downloads and requiring affirmative DOB verification and legal waiver acceptance.
-2. **Browser Swipe Caution Safeguard (`BrowserSwipeCautionModal`):**
-   - Protects against user confusion/disputes over Chrome top-edge pull-to-refresh resets by warning players upfront and offering Fullscreen API lock.
-3. **100% Custom Original IP:**
-   - Every biome, character, boss, item, icon, artwork file, and audio synthesis routine was custom-created for **Elderglen: Shattered Realms —— Online World**, avoiding trademark or copyright infringement against third-party franchises.
-4. **Zero Persistent PII Database:**
-   - Local client saves (with AES-256-GCM encryption) and volatile RAM-only WebSocket rooms dramatically reduce GDPR/CCPA breach exposure and regulatory fine risk.
-
----
-
-## 4. Operational Launch Checklist Before Public Monetization
-
-- **DMCA Designated Agent:** Register a Designated Agent with the U.S. Copyright Office ($6 filing fee via `copyright.gov/dmca-directory`) if user-generated content or persistent community profiles are expanded, to preserve DMCA Safe Harbor (`17 U.S.C. § 512`).
-- **Chat Moderation & Abuse Controls:** Actively monitor `work.ryan.wright@gmail.com` for abuse reports and expand automated profanity filtering / in-HUD player muting if public realm rooms scale up.
-- **Public Legal Links:** Ensure `PRIVACY_POLICY.md`, `TERMS_OF_SERVICE.md`, and `DATA_RETENTION_AND_DELETION_POLICY.md` are hosted at stable public HTTPS URLs linked inside your Google Play Console, Apple App Store Connect, and Website Footer.
-- **Secrets Management:** Never commit `GEMINI_API_KEY`, Android `.jks` signing keys, or Apple `.p12` certificates to Git or `.zip` packages.
+1. **Dual-Rating Separation:** PG-13 Citadel APK and 18+ Frontier APK maintain 100% mechanical parity while gating mature visual/narrative content behind stateless 18+ verification.
+2. **100% Custom Original IP:** Every creature, biome, boss, item, icon, shader, and synthesized audio clip is original to **Elderglen: Shattered Realms —— Online World**.
+3. **Zero Persistent Server PII:** Local encrypted saves and volatile RAM-only multiplayer state minimize data-breach surface area.
+4. **Release Signing Hygiene:** Keep `.jks` signing keys, Apple provisioning profiles, `GEMINI_API_KEY`, and `PRIVACY_PEPPER` strictly inside secure environment secrets.

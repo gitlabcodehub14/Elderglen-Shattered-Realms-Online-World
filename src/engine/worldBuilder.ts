@@ -3,6 +3,8 @@ import { ZONES } from '../data/worldData';
 import type {
   AvatarConfig,
   BuildingDef,
+  CompanionKinState,
+  HitSplatKind,
   MonsterTemplate,
   NpcDef,
   ResourceNodeDef,
@@ -11,6 +13,9 @@ import type {
 
 export interface CharacterRig {
   group: THREE.Group;
+  bodyGroup: THREE.Group;
+  torso: THREE.Mesh;
+  head: THREE.Mesh;
   leftLeg: THREE.Mesh;
   rightLeg: THREE.Mesh;
   leftArm: THREE.Group;
@@ -19,6 +24,7 @@ export interface CharacterRig {
   weaponGroup: THREE.Group;
   auraRing: THREE.Mesh;
   badgeSprite?: THREE.Sprite;
+  updateHpBar?: (hp: number, maxHp: number, title: string, subtitle?: string) => void;
 }
 
 const sharedShadowTexture = createContactShadowTexture();
@@ -94,6 +100,85 @@ export function createBillboardBadge(
   const sprite = new THREE.Sprite(mat);
   sprite.scale.set(2.9, 0.8, 1);
   return sprite;
+}
+
+const HIT_SPLAT_PALETTE: Record<
+  HitSplatKind,
+  { bg: string; border: string; text: string; tag: string }
+> = {
+  melee: { bg: 'rgba(127, 29, 29, 0.94)', border: '#ef4444', text: '#fef2f2', tag: 'STRIKE' },
+  crit: { bg: 'rgba(120, 53, 15, 0.96)', border: '#fbbf24', text: '#fef08a', tag: 'CRIT!' },
+  arcane: { bg: 'rgba(59, 7, 100, 0.94)', border: '#38bdf8', text: '#e0f2fe', tag: 'SURGE' },
+  companion: { bg: 'rgba(6, 78, 59, 0.94)', border: '#10b981', text: '#d1fae5', tag: 'KIN' },
+  status: { bg: 'rgba(54, 83, 20, 0.94)', border: '#a3e635', text: '#ecfccb', tag: 'STATUS' },
+  heal: { bg: 'rgba(20, 83, 45, 0.94)', border: '#4ade80', text: '#dcfce7', tag: 'HEAL' },
+  damage: { bg: 'rgba(136, 19, 55, 0.94)', border: '#fb7185', text: '#ffe4e6', tag: 'HIT' },
+};
+
+export function createHitSplatSprite(valueText: string, kind: HitSplatKind): THREE.Sprite {
+  const palette = HIT_SPLAT_PALETTE[kind];
+  const canvas = document.createElement('canvas');
+  canvas.width = 200;
+  canvas.height = 96;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, 200, 96);
+
+    // Shield / burst backdrop
+    ctx.fillStyle = palette.bg;
+    ctx.strokeStyle = palette.border;
+    ctx.lineWidth = kind === 'crit' ? 5 : 3.5;
+    roundRect(ctx, 14, 12, 172, 72, kind === 'crit' ? 18 : 14);
+    ctx.fill();
+    ctx.stroke();
+
+    // Top combat style tag
+    ctx.textAlign = 'center';
+    ctx.fillStyle = palette.border;
+    ctx.font = '800 16px "JetBrains Mono", monospace';
+    ctx.fillText(palette.tag, 100, 34);
+
+    // Bold impact number / text
+    ctx.fillStyle = palette.text;
+    ctx.font = kind === 'crit' ? '900 34px "Plus Jakarta Sans", sans-serif' : '800 30px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(valueText.slice(0, 10), 100, 70);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({
+    map: tex,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const sprite = new THREE.Sprite(mat);
+  const scaleMult = kind === 'crit' ? 1.25 : 1.0;
+  sprite.scale.set(2.15 * scaleMult, 1.02 * scaleMult, 1);
+  sprite.renderOrder = 15;
+  return sprite;
+}
+
+export function createBindingPrismMesh(): THREE.Group {
+  const g = new THREE.Group();
+  const outer = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.28, 0),
+    new THREE.MeshPhysicalMaterial({
+      color: '#38bdf8',
+      emissive: '#0284c7',
+      emissiveIntensity: 0.9,
+      roughness: 0.1,
+      metalness: 0.15,
+      clearcoat: 1,
+    })
+  );
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.38, 0.045, 8, 24),
+    new THREE.MeshBasicMaterial({ color: '#fbbf24' })
+  );
+  ring.rotation.x = Math.PI / 2;
+  g.add(outer, ring);
+  return g;
 }
 
 function roundRect(
@@ -470,9 +555,11 @@ export function buildBuildingMesh(b: BuildingDef): THREE.Group {
 
 export function buildAvatarMesh(
   avatar: Partial<AvatarConfig>,
-  label?: { name: string; subtitle: string; accent?: string }
+  label?: { name: string; subtitle: string; accent?: string; showHpBar?: boolean }
 ): CharacterRig {
   const group = new THREE.Group();
+  const bodyGroup = new THREE.Group();
+  group.add(bodyGroup);
 
   const bodyScale =
     avatar.bodyType === 'vanguard'
@@ -511,7 +598,7 @@ export function buildAvatarMesh(
   });
   const auraColor = avatar.auraColor || '#38bdf8';
 
-  // Contact shadow
+  // Contact shadow remains grounded
   group.add(createContactShadow(0.75));
 
   // Aura ring at feet
@@ -536,12 +623,12 @@ export function buildAvatarMesh(
   const leftLeg = new THREE.Mesh(legGeo, bootMat);
   leftLeg.position.set(-0.18 * bodyScale.w, 0.68 * bodyScale.h, 0);
   leftLeg.castShadow = true;
-  group.add(leftLeg);
+  bodyGroup.add(leftLeg);
 
   const rightLeg = new THREE.Mesh(legGeo, bootMat);
   rightLeg.position.set(0.18 * bodyScale.w, 0.68 * bodyScale.h, 0);
   rightLeg.castShadow = true;
-  group.add(rightLeg);
+  bodyGroup.add(rightLeg);
 
   // Torso Armor + Trim Belt
   const torso = new THREE.Mesh(
@@ -550,52 +637,52 @@ export function buildAvatarMesh(
   );
   torso.position.y = 1.06 * bodyScale.h;
   torso.castShadow = true;
-  group.add(torso);
+  bodyGroup.add(torso);
 
   const belt = new THREE.Mesh(
     new THREE.BoxGeometry(0.68 * bodyScale.w, 0.14, 0.4 * bodyScale.w),
     secondaryMat
   );
-  belt.position.y = 0.76 * bodyScale.h;
-  group.add(belt);
+  belt.position.y = -0.3 * bodyScale.h;
+  torso.add(belt);
 
-  // Pauldrons
+  // Pauldrons attached to torso so chest twists move shoulders naturally
   for (const side of [-1, 1]) {
     const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.18 * bodyScale.w, 10, 8), secondaryMat);
-    pauldron.position.set(side * 0.41 * bodyScale.w, 1.38 * bodyScale.h, 0);
-    group.add(pauldron);
+    pauldron.position.set(side * 0.41 * bodyScale.w, 0.32 * bodyScale.h, 0);
+    torso.add(pauldron);
   }
 
   // Cloak
   const cloak = new THREE.Mesh(new THREE.PlaneGeometry(0.58 * bodyScale.w, 0.92 * bodyScale.h), cloakMat);
   cloak.position.set(0, 0.92 * bodyScale.h, -0.22 * bodyScale.w);
   cloak.rotation.x = 0.12;
-  group.add(cloak);
+  bodyGroup.add(cloak);
 
   // Head & Hair
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), skinMat);
   head.position.y = 1.66 * bodyScale.h;
   head.castShadow = true;
-  group.add(head);
+  bodyGroup.add(head);
 
   if (avatar.hairStyle === 'crest') {
     const crest = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 6), hairMat);
-    crest.position.set(0, 1.9 * bodyScale.h, -0.02);
+    crest.position.set(0, 0.24, -0.02);
     crest.rotation.x = -0.25;
-    group.add(crest);
+    head.add(crest);
   } else if (avatar.hairStyle === 'flowing') {
     const flow = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.46, 0.24), hairMat);
-    flow.position.set(0, 1.56 * bodyScale.h, -0.14);
-    group.add(flow);
+    flow.position.set(0, -0.1, -0.14);
+    head.add(flow);
   } else if (avatar.hairStyle === 'braided') {
     const braid = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.05, 0.54, 6), hairMat);
-    braid.position.set(0, 1.48 * bodyScale.h, -0.22);
+    braid.position.set(0, -0.18, -0.22);
     braid.rotation.x = 0.2;
-    group.add(braid);
+    head.add(braid);
   } else {
     const hood = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.42, 8), cloakMat);
-    hood.position.set(0, 1.78 * bodyScale.h, -0.04);
-    group.add(hood);
+    hood.position.set(0, 0.12, -0.04);
+    head.add(hood);
   }
 
   // Arms & Weapon
@@ -604,7 +691,7 @@ export function buildAvatarMesh(
   const leftArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.56, 0.18), primaryMat);
   leftArmMesh.position.y = -0.24;
   leftArm.add(leftArmMesh);
-  group.add(leftArm);
+  bodyGroup.add(leftArm);
 
   const rightArm = new THREE.Group();
   rightArm.position.set(0.42 * bodyScale.w, 1.34 * bodyScale.h, 0);
@@ -658,17 +745,59 @@ export function buildAvatarMesh(
   }
 
   rightArm.add(weaponGroup);
-  group.add(rightArm);
+  bodyGroup.add(rightArm);
 
   let badgeSprite: THREE.Sprite | undefined;
+  let updateHpBar: CharacterRig['updateHpBar'];
+
   if (label) {
     badgeSprite = createBillboardBadge(label.name, label.subtitle, label.accent || '#38bdf8');
-    badgeSprite.position.y = 2.45 * bodyScale.h;
-    group.add(badgeSprite);
+    badgeSprite.position.y = 2.52 * bodyScale.h;
+    bodyGroup.add(badgeSprite);
+
+    if (label.showHpBar) {
+      updateHpBar = (hp: number, maxHp: number, title: string, subtitle?: string) => {
+        const mat = badgeSprite!.material as THREE.SpriteMaterial;
+        const tex = mat.map;
+        if (!tex || !(tex.image instanceof HTMLCanvasElement)) return;
+        const canvas = tex.image;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const accentHex = label.accent || '#38bdf8';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(11, 17, 26, 0.88)';
+        ctx.strokeStyle = accentHex;
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, 8, 8, 304, 72, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(title.slice(0, 20), 160, 32);
+
+        const ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(36, 40, 248, 11);
+        ctx.fillStyle = ratio > 0.35 ? '#22c55e' : '#ef4444';
+        ctx.fillRect(36, 40, Math.round(248 * ratio), 11);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        const subText = subtitle ? `${subtitle} · ${Math.ceil(hp)}/${maxHp}` : `${Math.ceil(hp)}/${maxHp} HP`;
+        ctx.fillText(subText.slice(0, 32), 160, 68);
+        tex.needsUpdate = true;
+      };
+    }
   }
 
   return {
     group,
+    bodyGroup,
+    torso,
+    head,
     leftLeg,
     rightLeg,
     leftArm,
@@ -677,6 +806,7 @@ export function buildAvatarMesh(
     weaponGroup,
     auraRing,
     badgeSprite,
+    updateHpBar,
   };
 }
 
@@ -763,11 +893,16 @@ export function buildResourceNodeMesh(node: ResourceNodeDef): THREE.Group {
 
 export function buildMonsterMesh(tpl: MonsterTemplate): {
   group: THREE.Group;
+  bodyGroup: THREE.Group;
   core: THREE.Mesh;
+  limbs: THREE.Mesh[];
   hpBadge: THREE.Sprite;
   updateHpLabel: (hp: number, maxHp: number) => void;
 } {
   const group = new THREE.Group();
+  const bodyGroup = new THREE.Group();
+  group.add(bodyGroup);
+
   const s = tpl.scale;
 
   group.add(createContactShadow(0.9 * s));
@@ -788,35 +923,37 @@ export function buildMonsterMesh(tpl: MonsterTemplate): {
   const torso = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68 * s, 0), bodyMat);
   torso.position.y = 0.95 * s;
   torso.castShadow = true;
-  group.add(torso);
+  bodyGroup.add(torso);
 
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.55 * s, 0.45 * s, 0.62 * s), bodyMat);
   head.position.set(0, 1.38 * s, 0.48 * s);
   head.castShadow = true;
-  group.add(head);
+  bodyGroup.add(head);
 
-  // Horns / Crest
+  const limbs: THREE.Mesh[] = [];
+  // Horns / Crest & Limbs
   for (const side of [-1, 1]) {
     const horn = new THREE.Mesh(new THREE.ConeGeometry(0.12 * s, 0.56 * s, 5), accentMat);
     horn.position.set(side * 0.24 * s, 1.72 * s, 0.44 * s);
     horn.rotation.z = -side * 0.35;
-    group.add(horn);
+    bodyGroup.add(horn);
 
     const limb = new THREE.Mesh(new THREE.BoxGeometry(0.24 * s, 0.7 * s, 0.24 * s), bodyMat);
     limb.position.set(side * 0.48 * s, 0.38 * s, 0);
-    group.add(limb);
+    bodyGroup.add(limb);
+    limbs.push(limb);
   }
 
   const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.24 * s, 0), accentMat);
   core.position.set(0, 1.05 * s, 0.58 * s);
-  group.add(core);
+  bodyGroup.add(core);
 
   const hpBadge = createBillboardBadge(
     tpl.isBoss ? `★ ${tpl.name}` : tpl.name,
     `Lv ${tpl.level} · ${tpl.maxHp} HP`,
     tpl.isBoss ? '#f59e0b' : '#f87171'
   );
-  hpBadge.position.y = 2.25 * s + 0.45;
+  hpBadge.position.y = 2.25 * s + 0.55;
   group.add(hpBadge);
 
   const updateHpLabel = (hp: number, maxHp: number) => {
@@ -827,33 +964,161 @@ export function buildMonsterMesh(tpl: MonsterTemplate): {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const accentHex = tpl.isBoss ? '#f59e0b' : '#f87171';
+    const ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+    const bindable = ratio > 0 && ratio <= 0.65;
+    const accentHex = bindable ? '#38bdf8' : tpl.isBoss ? '#f59e0b' : '#f87171';
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(11, 17, 26, 0.88)';
+    ctx.fillStyle = 'rgba(11, 17, 26, 0.90)';
     ctx.strokeStyle = accentHex;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = bindable ? 3.5 : 2.5;
     roundRect(ctx, 8, 8, 304, 70, 12);
     ctx.fill();
     ctx.stroke();
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(tpl.isBoss ? `★ ${tpl.name}` : tpl.name, 160, 34);
+    ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(tpl.isBoss ? `★ ${tpl.name}` : tpl.name, 160, 32);
 
     // HP bar inside sprite
-    const ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
     ctx.fillStyle = '#1e293b';
-    ctx.fillRect(36, 46, 248, 12);
-    ctx.fillStyle = tpl.isBoss ? '#f59e0b' : '#ef4444';
-    ctx.fillRect(36, 46, Math.round(248 * ratio), 12);
+    ctx.fillRect(34, 42, 252, 12);
+    ctx.fillStyle = bindable ? '#38bdf8' : tpl.isBoss ? '#f59e0b' : '#ef4444';
+    ctx.fillRect(34, 42, Math.round(252 * ratio), 12);
 
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '600 12px "JetBrains Mono", monospace';
-    ctx.fillText(`Lv ${tpl.level} · ${Math.ceil(hp)}/${maxHp}`, 160, 72);
+    ctx.fillStyle = bindable ? '#7dd3fc' : '#cbd5e1';
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    const labelText = bindable
+      ? `Lv ${tpl.level} · ${Math.ceil(hp)}/${maxHp} [BIND (F)]`
+      : `Lv ${tpl.level} · ${Math.ceil(hp)}/${maxHp}`;
+    ctx.fillText(labelText, 160, 70);
 
     tex.needsUpdate = true;
   };
 
-  return { group, core, hpBadge, updateHpLabel };
+  updateHpLabel(tpl.maxHp, tpl.maxHp);
+
+  return { group, bodyGroup, core, limbs, hpBadge, updateHpLabel };
+}
+
+export interface SpiritKinRig {
+  group: THREE.Group;
+  bodyGroup: THREE.Group;
+  haloRing: THREE.Mesh;
+  leftWing: THREE.Mesh;
+  rightWing: THREE.Mesh;
+  updateHpLabel: (hp: number, maxHp: number, level: number, name: string) => void;
+}
+
+export function buildSpiritKinMesh(kin: CompanionKinState): SpiritKinRig {
+  const group = new THREE.Group();
+  const bodyGroup = new THREE.Group();
+  group.add(bodyGroup);
+
+  const s = kin.scale || 0.72;
+  group.add(createContactShadow(0.65 * s));
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: kin.bodyColor,
+    roughness: 0.45,
+    metalness: 0.18,
+  });
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: kin.accentColor,
+    emissive: kin.accentColor,
+    emissiveIntensity: 0.65,
+    roughness: 0.25,
+    metalness: 0.45,
+  });
+
+  // Companion plump creature torso
+  const torso = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55 * s, 1), bodyMat);
+  torso.position.y = 0.78 * s;
+  torso.castShadow = true;
+  bodyGroup.add(torso);
+
+  // Expressive head + twin eyes
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.42 * s, 12, 10), bodyMat);
+  head.position.set(0, 1.24 * s, 0.26 * s);
+  head.castShadow = true;
+  bodyGroup.add(head);
+
+  const eyeMat = new THREE.MeshBasicMaterial({ color: '#fef08a' });
+  for (const side of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14 * s, 0.45 * s, 6), accentMat);
+    ear.position.set(side * 0.26 * s, 1.62 * s, 0.22 * s);
+    ear.rotation.z = -side * 0.42;
+    bodyGroup.add(ear);
+
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.065 * s, 8, 8), eyeMat);
+    eye.position.set(side * 0.15 * s, 1.28 * s, 0.62 * s);
+    bodyGroup.add(eye);
+  }
+
+  // Animated Side Wings / Fins
+  const wingGeo = new THREE.BoxGeometry(0.52 * s, 0.14 * s, 0.34 * s);
+  const leftWing = new THREE.Mesh(wingGeo, accentMat);
+  leftWing.position.set(-0.62 * s, 0.96 * s, -0.08 * s);
+  bodyGroup.add(leftWing);
+
+  const rightWing = new THREE.Mesh(wingGeo, accentMat);
+  rightWing.position.set(0.62 * s, 0.96 * s, -0.08 * s);
+  bodyGroup.add(rightWing);
+
+  // Orbiting Aether Bond Halo
+  const haloRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.62 * s, 0.045, 8, 28),
+    accentMat
+  );
+  haloRing.rotation.x = Math.PI / 2;
+  haloRing.position.y = 0.9 * s;
+  bodyGroup.add(haloRing);
+
+  const badge = createBillboardBadge(
+    `✦ ${kin.name}`,
+    `Kin Lv ${kin.level} · ${kin.role.toUpperCase()}`,
+    '#10b981'
+  );
+  badge.position.y = 2.1 * s + 0.4;
+  badge.scale.set(2.55, 0.7, 1);
+  group.add(badge);
+
+  const updateHpLabel = (hp: number, maxHp: number, level: number, name: string) => {
+    const mat = badge.material as THREE.SpriteMaterial;
+    const tex = mat.map;
+    if (!tex || !(tex.image instanceof HTMLCanvasElement)) return;
+    const canvas = tex.image;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(6, 24, 20, 0.90)';
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, 8, 8, 304, 70, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ecfdf5';
+    ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(`✦ ${name}`, 160, 32);
+
+    const ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+    ctx.fillStyle = '#064e3b';
+    ctx.fillRect(36, 42, 248, 11);
+    ctx.fillStyle = '#34d399';
+    ctx.fillRect(36, 42, Math.round(248 * ratio), 11);
+
+    ctx.fillStyle = '#a7f3d0';
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    ctx.fillText(`Kin Lv ${level} · ${Math.ceil(hp)}/${maxHp} · ${kin.role.toUpperCase()}`, 160, 69);
+
+    tex.needsUpdate = true;
+  };
+
+  updateHpLabel(kin.hp, kin.maxHp, kin.level, kin.name);
+
+  return { group, bodyGroup, haloRing, leftWing, rightWing, updateHpLabel };
 }

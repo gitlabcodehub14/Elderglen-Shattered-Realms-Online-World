@@ -13,6 +13,7 @@ import type {
   SubSkillState,
   ZoneDef,
 } from '../types/game';
+import { createStarterCompanion } from '../engine/companionSystem';
 
 export const ZONES: ZoneDef[] = [
   {
@@ -196,6 +197,7 @@ export const ITEMS: GameItem[] = [
   { id: 'pot-mend', name: 'Sunleaf Mend Tonic', type: 'potion', rarity: 'Common', value: 25, description: 'Restores 65 HP in the heat of battle.', zoneOrigin: 'Sunhaven Bastion', stats: { healHp: 65 }, color: '#ef4444' },
   { id: 'pot-greater-mend', name: 'Frostbloom Elixir', type: 'potion', rarity: 'Rare', value: 85, description: 'Restores 175 HP and 35 Stamina immediately.', zoneOrigin: 'Frostspire Ridge', stats: { healHp: 175, healStamina: 35 }, color: '#ec4899' },
   { id: 'food-stew', name: 'Hearthfire Ration', type: 'food', rarity: 'Common', value: 20, description: 'Restores 40 HP and 50 Stamina.', zoneOrigin: 'Sunhaven Bastion', stats: { healHp: 40, healStamina: 50 }, color: '#f59e0b' },
+  { id: 'item-binding-prism', name: 'Meridian Binding Prism', type: 'gear', rarity: 'Uncommon', value: 45, description: 'Throw at weakened frontier beasts (F) to tame them into loyal Spirit-Kin companions.', zoneOrigin: 'Sunhaven Bastion', color: '#38bdf8' },
 
   // Materials & Resources
   { id: 'mat-sunleaf', name: 'Sunleaf Herb', type: 'resource', rarity: 'Common', value: 12, description: 'Fragrant golden-veined leaf used in Alchemy.', zoneOrigin: 'Whispering Canopy', color: '#4ade80' },
@@ -232,6 +234,18 @@ export const RECIPES: CraftingRecipe[] = [
       { itemId: 'mat-ironwood', quantity: 1 },
     ],
     xpReward: 42,
+  },
+  {
+    id: 'rec-binding-prism',
+    resultItemId: 'item-binding-prism',
+    resultQty: 3,
+    skillId: 'siphoning',
+    minSkillLevel: 1,
+    ingredients: [
+      { itemId: 'mat-sunleaf', quantity: 1 },
+      { itemId: 'mat-ironwood', quantity: 1 },
+    ],
+    xpReward: 55,
   },
   {
     id: 'rec-verdant-blade',
@@ -380,6 +394,7 @@ export const SHOPS: ShopDef[] = [
     zoneId: 'sunhaven',
     specialty: 'Relics & Frontier Charms',
     stock: [
+      { itemId: 'item-binding-prism', priceMultiplier: 1, minPlayerLevel: 1 },
       { itemId: 'gear-compass-charm', priceMultiplier: 1, minPlayerLevel: 1 },
       { itemId: 'gear-amber-talisman', priceMultiplier: 1.15, minPlayerLevel: 4 },
       { itemId: 'wpn-frost-halberd', priceMultiplier: 1.25, minPlayerLevel: 10 },
@@ -723,6 +738,8 @@ export function createStarterPlayerState(avatar: AvatarConfig): PlayerState {
     skills[s.id] = { level: 1, xp: 0 };
   }
 
+  const starterKin = createStarterCompanion();
+
   return {
     id: `explorer-${Math.random().toString(36).slice(2, 10)}`,
     avatar,
@@ -744,12 +761,15 @@ export function createStarterPlayerState(avatar: AvatarConfig): PlayerState {
       { itemId: 'wpn-iron-blade', quantity: 1 },
       { itemId: 'arm-traveler-coat', quantity: 1 },
       { itemId: 'gear-compass-charm', quantity: 1 },
+      { itemId: 'item-binding-prism', quantity: 6 },
       { itemId: 'pot-mend', quantity: 3 },
       { itemId: 'food-stew', quantity: 2 },
       { itemId: 'mat-sunleaf', quantity: 2 },
     ],
     skills,
     quests: [],
+    companions: [starterKin],
+    activeCompanionUid: starterKin.uid,
     story: {
       sagaChapter: 1,
       totalQuestsCompleted: 0,
@@ -762,7 +782,7 @@ export function createStarterPlayerState(avatar: AvatarConfig): PlayerState {
           id: 'lore-arrival',
           chapter: 1,
           title: 'Arrival at Sunhaven Bastion',
-          summary: `${avatar.name} stepped beneath the Meridian Arch to begin charting Elderglen: Shattered Realms —— Online World.`,
+          summary: `${avatar.name} stepped beneath the Meridian Arch with ${starterKin.name} to chart Elderglen: Shattered Realms —— Online World.`,
           npcName: 'Chronicle',
           timestamp: Date.now(),
         },
@@ -770,6 +790,7 @@ export function createStarterPlayerState(avatar: AvatarConfig): PlayerState {
       activeNarrativeThread: 'The Fractured Meridian',
     },
     settings: {
+      onlineMode: true,
       engineMode: 'local-weaver',
       ollamaEndpoint: 'http://localhost:11434',
       ollamaModel: 'llama3.2:3b',

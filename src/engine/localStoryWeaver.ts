@@ -239,8 +239,8 @@ export async function generateNpcDialogue(
     player.story.sagaChapter + npcTalkCount + totalNpcsMet
   );
 
-  // 1. Online World server-side Gemini endpoint when online
-  if (typeof navigator !== 'undefined' && navigator.onLine) {
+  // 1. Online World server-side Gemini endpoint when online mode is enabled & network is up
+  if (player.settings.onlineMode !== false && typeof navigator !== 'undefined' && navigator.onLine) {
     try {
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 3800);

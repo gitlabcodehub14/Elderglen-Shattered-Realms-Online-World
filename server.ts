@@ -7,8 +7,16 @@ import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
 import { GoogleGenAI } from '@google/genai';
+import { hashWithSaltAndPepper } from './src/engine/privacyShield.ts';
+
+// Server-side Privacy Pepper (configured via environment secret or ephemeral CSPRNG per process)
+const SERVER_PRIVACY_PEPPER =
+  process.env.PRIVACY_PEPPER && process.env.PRIVACY_PEPPER.trim().length >= 16
+    ? process.env.PRIVACY_PEPPER.trim()
+    : crypto.randomBytes(32).toString('hex');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -120,8 +128,8 @@ async function startServer() {
     res.json({
       ok: true,
       service: 'Elderglen: Shattered Realms —— Online World',
-      versionName: '1.1.0',
-      versionCode: 2,
+      versionName: '1.2.0',
+      versionCode: 3,
       rooms: rooms.size,
       players: totalPlayers,
       hasGeminiAi: Boolean(ai),
@@ -131,9 +139,9 @@ async function startServer() {
   app.get('/api/version', (_req, res) => {
     res.json({
       appName: 'Elderglen: Shattered Realms —— Online World',
-      versionName: '1.1.0',
-      versionCode: 2,
-      buildDate: '2026-12-02',
+      versionName: '1.2.0',
+      versionCode: 3,
+      buildDate: '2026-12-03',
     });
   });
 
@@ -141,8 +149,8 @@ async function startServer() {
     res.json({
       ok: true,
       appName: 'Elderglen: Shattered Realms —— Online World',
-      versionName: '1.1.0',
-      versionCode: 2,
+      versionName: '1.2.0',
+      versionCode: 3,
       files: [
         {
           id: 'android-pg13',
@@ -224,7 +232,7 @@ async function startServer() {
   });
 
   // 18+ Age Verification & Legal Waiver Endpoint
-  app.post('/api/verify-age-18plus', (req, res) => {
+  app.post('/api/verify-age-18plus', async (req, res) => {
     try {
       const { birthDate, certifiedAge, waivedLegal } = req.body || {};
 
@@ -264,11 +272,18 @@ async function startServer() {
         });
       }
 
+      // Issue stateless salted + peppered attestation token without storing DOB
+      const attestation = await hashWithSaltAndPepper(
+        `age18:${age}:${Math.floor(Date.now() / 60000)}`,
+        SERVER_PRIVACY_PEPPER
+      );
+
       return res.json({
         ok: true,
         verified: true,
         age,
-        timestamp: Date.now(),
+        verificationToken: `${attestation.saltHex}.${attestation.digestHex.slice(0, 24)}`,
+        timestamp: attestation.issuedAt,
         message: 'Age verified and legal waiver recorded. Proceed to download.',
       });
     } catch {

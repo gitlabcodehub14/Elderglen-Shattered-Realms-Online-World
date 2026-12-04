@@ -1,19 +1,29 @@
 import React, { useRef, useState } from 'react';
 import {
   Backpack,
+  CloudFog,
+  CloudRain,
+  Gem,
   Globe,
+  HeartHandshake,
   Home,
   MessageSquare,
   Send,
+  Smile,
   Sparkles,
+  Sun,
   Sword,
   Volume2,
   VolumeX,
+  Wifi,
+  WifiOff,
   Wind,
 } from 'lucide-react';
 import { xpForLevel } from '../data/worldData';
+import { bondXpForNextLevel } from '../engine/companionSystem';
 import type {
   ChatMessage,
+  EmoteId,
   PlayerState,
   WorldHudSnapshot,
   ZoneId,
@@ -30,6 +40,8 @@ interface GameHUDProps {
   notifications: Array<{ id: string; text: string; tone: string }>;
   onAttack: () => void;
   onSkillBurst: () => void;
+  onThrowPrism: () => void;
+  onTriggerEmote: (emote: EmoteId) => void;
   onJump: () => void;
   onDodge: () => void;
   onInteract: () => void;
@@ -37,10 +49,20 @@ interface GameHUDProps {
   onOpenCodex: (tab?: string) => void;
   onUseConsumable: (itemId: string) => void;
   onToggleMute: () => void;
+  onToggleOnlineMode?: () => void;
   onSendChat: (text: string) => void;
   onTeleportZone: (zone: ZoneId) => void;
+  onCycleWeather?: () => void;
   onExitToWebsite?: () => void;
 }
+
+const EMOTES: Array<{ id: EmoteId; label: string; key: string }> = [
+  { id: 'cheer', label: 'Cheer', key: '1' },
+  { id: 'salute', label: 'Salute', key: '2' },
+  { id: 'meditate', label: 'Meditate', key: '3' },
+  { id: 'beckon', label: 'Beckon', key: '4' },
+  { id: 'warstance', label: 'Stance', key: '5' },
+];
 
 export const GameHUD: React.FC<GameHUDProps> = ({
   player,
@@ -53,6 +75,8 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   notifications,
   onAttack,
   onSkillBurst,
+  onThrowPrism,
+  onTriggerEmote,
   onJump,
   onDodge,
   onInteract,
@@ -60,8 +84,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   onOpenCodex,
   onUseConsumable,
   onToggleMute,
+  onToggleOnlineMode,
   onSendChat,
-  onTeleportZone,
+  onCycleWeather,
   onExitToWebsite,
 }) => {
   const [chatOpen, setChatOpen] = useState(false);
@@ -79,6 +104,15 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 
   const mendQty = player.inventory.find((e) => e.itemId === 'pot-mend')?.quantity || 0;
   const stewQty = player.inventory.find((e) => e.itemId === 'food-stew')?.quantity || 0;
+
+  const kin = hud.activeCompanion;
+  const kinHpPct = kin
+    ? Math.max(0, Math.min(100, Math.round((kin.hp / Math.max(1, kin.maxHp)) * 100)))
+    : 0;
+  const kinBondReq = kin ? bondXpForNextLevel(kin.level) : 60;
+  const kinBondPct = kin
+    ? Math.max(0, Math.min(100, Math.round((kin.bondXp / Math.max(1, kinBondReq)) * 100)))
+    : 0;
 
   const handleChatSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,48 +149,117 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 
   return (
     <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 md:p-5">
-      {/* Top Bar: Left Character Vitals | Center Boss Bar | Right Online Realm & Radar */}
+      {/* Top Bar: Left Vitals + Spirit-Kin Companion | Center Boss Bar | Right Online Realm & Radar */}
       <div className="flex items-start justify-between gap-4">
-        {/* Top-Left Vitals */}
-        <div className="pointer-events-auto rounded-xl bg-[#0b111a]/90 border border-slate-800 px-4 py-3 w-64 shadow-lg">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-white truncate">{player.avatar.name}</span>
-            <span className="text-xs font-mono-num text-amber-400 shrink-0">
-              Lv {player.level} · {player.gold}g
-            </span>
+        <div className="flex flex-col gap-2.5 pointer-events-auto w-64 sm:w-72">
+          {/* Top-Left Player Vitals */}
+          <div className="rounded-xl bg-[#0b111a]/92 border border-slate-800 px-4 py-3 shadow-lg">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-white truncate">{player.avatar.name}</span>
+              <span className="text-xs font-mono-num text-amber-400 shrink-0">
+                Lv {player.level} · {player.gold}g
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2 mt-1">
+              <span className="text-[11px] text-slate-400 truncate">
+                {hud.zoneName}
+              </span>
+              <button
+                type="button"
+                onClick={onCycleWeather}
+                title={
+                  hud.weatherEffect
+                    ? `${hud.weather} · ${hud.weatherEffect.label}: ${hud.weatherEffect.description}`
+                    : `${hud.weather} · Click to shift forecast`
+                }
+                className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-900/90 border border-slate-700/80 text-[10px] font-medium text-slate-200 hover:border-slate-500 transition-colors cursor-pointer shrink-0"
+              >
+                {hud.weather === 'Clear' && <Sun className="w-3 h-3 text-amber-400" />}
+                {hud.weather === 'Rain' && <CloudRain className="w-3 h-3 text-sky-400" />}
+                {hud.weather === 'Fog' && <CloudFog className="w-3 h-3 text-slate-300" />}
+                <span>{hud.weather}</span>
+              </button>
+            </div>
+            {hud.weatherEffect && (
+              <div
+                title={hud.weatherEffect.description}
+                className="mt-1 text-[10px] font-medium text-sky-300/90 truncate"
+              >
+                {hud.weatherEffect.label} · {hud.weatherEffect.description}
+              </div>
+            )}
+
+            <div className="mt-2.5 space-y-1.5">
+              <div>
+                <div className="flex justify-between text-[10px] font-mono-num text-slate-300">
+                  <span>HP</span>
+                  <span>
+                    {Math.ceil(player.hp)}/{player.maxHp}
+                  </span>
+                </div>
+                <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+                  <div className="h-full bg-rose-500 transition-all" style={{ width: `${hpPct}%` }} />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-[10px] font-mono-num text-slate-300">
+                  <span>Stamina</span>
+                  <span>
+                    {Math.ceil(player.stamina)}/{player.maxStamina}
+                  </span>
+                </div>
+                <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div className="h-full bg-emerald-400 transition-all" style={{ width: `${stamPct}%` }} />
+                </div>
+              </div>
+
+              <div className="h-1 rounded-full bg-slate-800 overflow-hidden">
+                <div className="h-full bg-amber-400 transition-all" style={{ width: `${xpPct}%` }} />
+              </div>
+            </div>
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5 truncate">
-            {hud.zoneName}
-          </div>
 
-          <div className="mt-2.5 space-y-1.5">
-            <div>
-              <div className="flex justify-between text-[10px] font-mono-num text-slate-300">
-                <span>HP</span>
-                <span>
-                  {Math.ceil(player.hp)}/{player.maxHp}
-                </span>
+          {/* Upfront Active Spirit-Kin Companion Card */}
+          <div className="rounded-xl bg-[#071816]/94 border border-emerald-700/70 px-3.5 py-2.5 shadow-lg">
+            {kin ? (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <HeartHandshake className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span className="text-xs font-bold text-emerald-100 truncate">{kin.name}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenCodex('kin')}
+                    className="px-2 py-0.5 rounded bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-600/60 text-[10px] font-semibold text-emerald-200 cursor-pointer shrink-0"
+                  >
+                    Sanctuary ({player.companions?.length || 1})
+                  </button>
+                </div>
+                <div className="flex items-center justify-between text-[10px] font-mono-num text-emerald-300/90 mt-1">
+                  <span>Kin Lv {kin.level} · {kin.role.toUpperCase()}</span>
+                  <span>{Math.ceil(kin.hp)}/{kin.maxHp} HP</span>
+                </div>
+                <div className="mt-1.5 h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                  <div className="h-full bg-emerald-400 transition-all" style={{ width: `${kinHpPct}%` }} />
+                </div>
+                <div className="mt-1 h-1 rounded-full bg-slate-900 overflow-hidden" title="Companion Bond XP">
+                  <div className="h-full bg-sky-400 transition-all" style={{ width: `${kinBondPct}%` }} />
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-slate-300">No Spirit-Kin deployed</span>
+                <button
+                  type="button"
+                  onClick={() => onOpenCodex('kin')}
+                  className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer"
+                >
+                  Deploy Kin
+                </button>
               </div>
-              <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-rose-500 transition-all" style={{ width: `${hpPct}%` }} />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-[10px] font-mono-num text-slate-300">
-                <span>Stamina</span>
-                <span>
-                  {Math.ceil(player.stamina)}/{player.maxStamina}
-                </span>
-              </div>
-              <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-emerald-400 transition-all" style={{ width: `${stamPct}%` }} />
-              </div>
-            </div>
-
-            <div className="h-1 rounded-full bg-slate-800 overflow-hidden">
-              <div className="h-full bg-amber-400 transition-all" style={{ width: `${xpPct}%` }} />
-            </div>
+            )}
           </div>
         </div>
 
@@ -185,7 +288,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 
         {/* Top-Right Online World Controls & Radar */}
         <div className="pointer-events-auto flex flex-col items-end gap-2">
-          <div className="rounded-xl bg-[#0b111a]/90 border border-slate-800 px-3.5 py-2.5 flex items-center gap-3 shadow-lg">
+          <div className="rounded-xl bg-[#0b111a]/90 border border-slate-800 px-3.5 py-2.5 flex items-center gap-2.5 shadow-lg">
             <button
               type="button"
               onClick={() => onOpenCodex('realms')}
@@ -193,12 +296,51 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             >
               <div className="flex items-center gap-1.5 text-xs font-medium text-white">
                 <Globe className={`w-3.5 h-3.5 ${isOnlineConnected ? 'text-emerald-400' : 'text-amber-400'}`} />
-                <span>{roomId}</span>
+                <span>{player.settings.onlineMode === false ? 'Solo Realm' : roomId}</span>
               </div>
               <div className="text-[11px] font-mono-num text-slate-400">
-                {isOnlineConnected ? 'Online' : 'Offline Solo'} · {peerCount} peers
-                {pingMs !== null ? ` · ${pingMs}ms` : ''}
+                {player.settings.onlineMode === false
+                  ? 'Offline Solo'
+                  : isOnlineConnected
+                    ? `Online · ${peerCount} peers${pingMs !== null ? ` · ${pingMs}ms` : ''}`
+                    : 'Connecting...'}
               </div>
+            </button>
+
+            {onToggleOnlineMode && (
+              <button
+                type="button"
+                onClick={onToggleOnlineMode}
+                title={
+                  player.settings.onlineMode === false
+                    ? 'Switch to Online Multiplayer'
+                    : 'Switch to Offline Solo Mode'
+                }
+                aria-label="Toggle Online or Offline Mode"
+                className={`min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer border transition-colors whitespace-nowrap ${
+                  player.settings.onlineMode === false
+                    ? 'bg-amber-950/60 hover:bg-amber-900/60 text-amber-300 border-amber-600/40'
+                    : 'bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border-emerald-600/40'
+                }`}
+              >
+                {player.settings.onlineMode === false ? (
+                  <WifiOff className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <Wifi className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span className="hidden lg:inline">
+                  {player.settings.onlineMode === false ? 'Offline' : 'Online'}
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onOpenCodex('kin')}
+              className="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <HeartHandshake className="w-3.5 h-3.5" />
+              Spirit-Kin
             </button>
 
             <button
@@ -246,13 +388,15 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               const dz = (ent.z - hud.playerPos.z) * 0.9;
               if (Math.hypot(dx, dz) > 48) return null;
               const color =
-                ent.kind === 'peer'
-                  ? 'bg-sky-400'
-                  : ent.kind === 'boss'
-                    ? 'bg-amber-400'
-                    : ent.kind === 'monster'
-                      ? 'bg-rose-400'
-                      : 'bg-emerald-400';
+                ent.kind === 'companion'
+                  ? 'bg-emerald-300'
+                  : ent.kind === 'peer'
+                    ? 'bg-sky-400'
+                    : ent.kind === 'boss'
+                      ? 'bg-amber-400'
+                      : ent.kind === 'monster'
+                        ? 'bg-rose-400'
+                        : 'bg-emerald-500';
               return (
                 <div
                   key={ent.id}
@@ -281,85 +425,123 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         ))}
       </div>
 
-      {/* Nearby Interact Prompt */}
-      {(hud.nearbyNpcName || hud.nearbyResourceName) && (
-        <div className="fixed bottom-28 left-1/2 -translate-x-1/2 pointer-events-auto">
-          <button
-            type="button"
-            onClick={onInteract}
-            className="min-h-[42px] px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold shadow-xl cursor-pointer whitespace-nowrap"
-          >
-            {hud.nearbyNpcName
-              ? `E · Talk to ${hud.nearbyNpcName}`
-              : `E · Gather ${hud.nearbyResourceName}`}
-          </button>
+      {/* Nearby Interact / Tame Prompts */}
+      {(hud.nearbyNpcName || hud.nearbyResourceName || hud.nearbyBindableMonster) && (
+        <div className="fixed bottom-28 left-1/2 -translate-x-1/2 flex flex-wrap items-center justify-center gap-2 pointer-events-auto">
+          {(hud.nearbyNpcName || hud.nearbyResourceName) && (
+            <button
+              type="button"
+              onClick={onInteract}
+              className="min-h-[42px] px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold shadow-xl cursor-pointer whitespace-nowrap"
+            >
+              {hud.nearbyNpcName
+                ? `E · Talk to ${hud.nearbyNpcName}`
+                : `E · Gather ${hud.nearbyResourceName}`}
+            </button>
+          )}
+          {hud.nearbyBindableMonster && (
+            <button
+              type="button"
+              onClick={onThrowPrism}
+              className="min-h-[42px] px-5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shadow-xl flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Gem className="w-3.5 h-3.5" />
+              <span>
+                F · Bind {hud.nearbyBindableMonster.name} ({Math.round(hud.nearbyBindableMonster.hpRatio * 100)}% HP)
+              </span>
+            </button>
+          )}
         </div>
       )}
 
-      {/* Bottom Row: Left Realm Chat + Touch Stick | Right Combat & Consumable Controls */}
-      <div className="flex items-end justify-between gap-4">
-        <div className="flex items-end gap-3 pointer-events-auto">
-          {/* Touch Joystick for mobile/tablet or pointer testing */}
-          <div
-            onPointerDown={handleJoyStart}
-            onPointerMove={handleJoyMove}
-            onPointerUp={handleJoyEnd}
-            onPointerCancel={handleJoyEnd}
-            className="md:hidden relative w-24 h-24 rounded-full bg-slate-900/80 border border-slate-700 flex items-center justify-center touch-none"
-          >
-            <div
-              className="w-10 h-10 rounded-full bg-amber-400/90 border border-white/40"
-              style={{ transform: `translate(${joyKnob.x}px, ${joyKnob.y}px)` }}
-            />
+      {/* Bottom Row: Left Emotes + Realm Chat + Touch Stick | Right Combat & Tame Controls */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-2 pointer-events-auto">
+          {/* Emote Quick Bar (1–5) */}
+          <div className="flex items-center gap-1.5 rounded-xl bg-[#0b111a]/92 border border-slate-800 px-2.5 py-1.5 shadow-lg">
+            <Smile className="w-3.5 h-3.5 text-amber-400 shrink-0 mr-0.5" />
+            {EMOTES.map((em) => {
+              const active = hud.activeEmote === em.id;
+              return (
+                <button
+                  key={em.id}
+                  type="button"
+                  onClick={() => onTriggerEmote(em.id)}
+                  className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'bg-slate-800/90 hover:bg-slate-700 text-slate-200'
+                  }`}
+                >
+                  {em.label} <span className="opacity-65 font-mono-num">[{em.key}]</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Realm Chat Drawer */}
-          <div className="w-72">
-            {chatOpen && (
-              <div className="mb-2 rounded-xl bg-[#0b111a]/92 border border-slate-800 p-3 shadow-xl">
-                <div className="max-h-32 overflow-y-auto space-y-1 text-xs mb-2">
-                  {chatMessages.length === 0 ? (
-                    <div className="text-slate-500">Realm chat is quiet. Say hello!</div>
-                  ) : (
-                    chatMessages.map((m) => (
-                      <div key={m.id} className="text-slate-200">
-                        <span className="font-semibold text-sky-300">{m.name}: </span>
-                        <span>{m.text}</span>
-                      </div>
-                    ))
-                  )}
-                </div>
-                <form onSubmit={handleChatSubmit} className="flex gap-1.5">
-                  <input
-                    type="text"
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    placeholder="Realm message..."
-                    className="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400"
-                  />
-                  <button
-                    type="submit"
-                    className="px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 cursor-pointer"
-                    aria-label="Send Chat"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                  </button>
-                </form>
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={() => setChatOpen((o) => !o)}
-              className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#0b111a]/90 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 flex items-center gap-2 cursor-pointer"
+          <div className="flex items-end gap-3">
+            {/* Touch Joystick for mobile/tablet */}
+            <div
+              onPointerDown={handleJoyStart}
+              onPointerMove={handleJoyMove}
+              onPointerUp={handleJoyEnd}
+              onPointerCancel={handleJoyEnd}
+              className="md:hidden relative w-24 h-24 rounded-full bg-slate-900/80 border border-slate-700 flex items-center justify-center touch-none"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-sky-400" />
-              Realm Chat
-            </button>
+              <div
+                className="w-10 h-10 rounded-full bg-amber-400/90 border border-white/40"
+                style={{ transform: `translate(${joyKnob.x}px, ${joyKnob.y}px)` }}
+              />
+            </div>
+
+            {/* Realm Chat Drawer */}
+            <div className="w-64 sm:w-72">
+              {chatOpen && (
+                <div className="mb-2 rounded-xl bg-[#0b111a]/92 border border-slate-800 p-3 shadow-xl">
+                  <div className="max-h-32 overflow-y-auto space-y-1 text-xs mb-2">
+                    {chatMessages.length === 0 ? (
+                      <div className="text-slate-500">Realm chat is quiet. Say hello!</div>
+                    ) : (
+                      chatMessages.map((m) => (
+                        <div key={m.id} className="text-slate-200">
+                          <span className="font-semibold text-sky-300">{m.name}: </span>
+                          <span>{m.text}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  <form onSubmit={handleChatSubmit} className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      placeholder="Realm message..."
+                      className="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400"
+                    />
+                    <button
+                      type="submit"
+                      className="px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 cursor-pointer"
+                      aria-label="Send Chat"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                    </button>
+                  </form>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setChatOpen((o) => !o)}
+                className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#0b111a]/90 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 flex items-center gap-2 cursor-pointer"
+              >
+                <MessageSquare className="w-3.5 h-3.5 text-sky-400" />
+                Realm Chat
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Bottom-Right Action Dock */}
-        <div className="pointer-events-auto flex items-center gap-2">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             disabled={mendQty <= 0}
@@ -390,6 +572,15 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             className="min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold cursor-pointer whitespace-nowrap"
           >
             Jump
+          </button>
+          <button
+            type="button"
+            disabled={hud.bindingPrisms <= 0}
+            onClick={onThrowPrism}
+            className="min-h-[44px] px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Gem className="w-3.5 h-3.5" />
+            Bind Prism (F · {hud.bindingPrisms})
           </button>
           <button
             type="button"

@@ -3,6 +3,7 @@ import { AvatarStudio } from './components/AvatarStudio';
 import { CharacterCodexModal } from './components/CharacterCodexModal';
 import { DialogueModal } from './components/DialogueModal';
 import { GameHUD } from './components/GameHUD';
+import { DailyRewardModal } from './components/DailyRewardModal';
 import { ShopModal } from './components/ShopModal';
 import { TitleScreen } from './components/TitleScreen';
 import { WebsiteNavbar, type WebsiteTab } from './components/website/WebsiteNavbar';
@@ -26,12 +27,22 @@ import {
   loadLocalPlayerState,
   saveLocalPlayerState,
 } from './engine/cryptoSave';
+import {
+  claimDailyLoginReward,
+  type DailyRewardGrant,
+} from './engine/dailyReward';
+import {
+  createCompanionFromMonster,
+  grantCompanionBondXp,
+} from './engine/companionSystem';
 import { getSkillBonusSummary } from './engine/localStoryWeaver';
 import { WorldEngine } from './engine/WorldEngine';
 import { OnlineWorldPlugin } from './plugins/onlineWorld/onlineWorldPlugin';
 import type {
   AvatarConfig,
   ChatMessage,
+  CompanionKinState,
+  EmoteId,
   LocalAiSettings,
   MonsterTemplate,
   MultiplayerPeer,
@@ -51,11 +62,17 @@ const INITIAL_HUD: WorldHudSnapshot = {
   maxStamina: 100,
   zoneId: 'sunhaven',
   zoneName: 'Sunhaven Bastion',
+  weather: 'Clear',
+  weatherEffect: null,
   fps: 60,
   nearbyNpcId: null,
   nearbyNpcName: null,
   nearbyResourceId: null,
   nearbyResourceName: null,
+  activeEmote: null,
+  bindingPrisms: 6,
+  nearbyBindableMonster: null,
+  activeCompanion: null,
   activeBoss: null,
   playerPos: { x: 0, z: 4, ry: Math.PI },
   entitiesForRadar: [],
@@ -101,6 +118,11 @@ export default function App() {
   playerRef.current = player;
 
   const [hud, setHud] = useState<WorldHudSnapshot>(INITIAL_HUD);
+  const hudRef = useRef(hud);
+  hudRef.current = hud;
+  const [dailyReward, setDailyReward] = useState<DailyRewardGrant | null>(null);
+  const sessionDailyGrantRef = useRef<DailyRewardGrant | null>(null);
+  const dailyCheckDoneRef = useRef(false);
   const [activeNpcId, setActiveNpcId] = useState<string | null>(null);
   const [activeShopId, setActiveShopId] = useState<string | null>(null);
   const [codexTab, setCodexTab] = useState<string | null>(null);
@@ -190,6 +212,25 @@ export default function App() {
       setNotifications((prev) => prev.filter((n) => n.id !== id));
     }, 3200);
   }, []);
+
+  const handlePlayWithCompanion = useCallback(
+    (companion: CompanionKinState) => {
+      setPlayer((prev) => {
+        const existing = prev.companions.find((c) => c.templateId === companion.templateId);
+        const nextCompanions = existing ? prev.companions : [...prev.companions, companion];
+        const updated: PlayerState = {
+          ...prev,
+          companions: nextCompanions,
+          activeCompanionUid: existing ? existing.uid : companion.uid,
+        };
+        saveLocalPlayerState(updated);
+        return updated;
+      });
+      pushNotice(`Spirit-Kin ready: ${companion.name}!`, 'epic');
+      handlePlayNow();
+    },
+    [handlePlayNow, pushNotice]
+  );
 
   const addItemToInventory = useCallback(
     (inv: PlayerState['inventory'], itemId: string, qty: number) => {
@@ -319,6 +360,58 @@ export default function App() {
     [pushNotice]
   );
 
+  const handleConsumePrism = useCallback(() => {
+    const qty = playerRef.current.inventory.find((e) => e.itemId === 'item-binding-prism')?.quantity || 0;
+    if (qty <= 0) return false;
+    setPlayer((prev) => ({
+      ...prev,
+      inventory: prev.inventory
+        .map((e) => (e.itemId === 'item-binding-prism' ? { ...e, quantity: e.quantity - 1 } : e))
+        .filter((e) => e.quantity > 0),
+    }));
+    return true;
+  }, []);
+
+  const handleCaptureCompanion = useCallback(
+    (tpl: MonsterTemplate) => {
+      const captured = createCompanionFromMonster(tpl);
+      setPlayer((prev) => ({
+        ...prev,
+        companions: [...(prev.companions || []), captured],
+        activeCompanionUid: captured.uid,
+      }));
+      pushNotice(`Tamed ${captured.name}! Deployed to fight beside you!`, 'epic');
+    },
+    [pushNotice]
+  );
+
+  const handleCompanionAssist = useCallback(
+    (uid: string, bondXpGain: number, healAmount?: number) => {
+      setPlayer((prev) => {
+        let leveledName: string | null = null;
+        let nextLevel = 1;
+        const companions = (prev.companions || []).map((c) => {
+          if (c.uid !== uid) return c;
+          const res = grantCompanionBondXp(c, bondXpGain);
+          if (res.leveledUp) {
+            leveledName = res.updated.name;
+            nextLevel = res.updated.level;
+          }
+          return res.updated;
+        });
+        if (leveledName) {
+          pushNotice(`${leveledName} bonded to Kin Lv ${nextLevel}!`, 'epic');
+        }
+        return {
+          ...prev,
+          hp: healAmount ? Math.min(prev.maxHp, prev.hp + healAmount) : prev.hp,
+          companions,
+        };
+      });
+    },
+    [pushNotice]
+  );
+
   // Mount Three.js 3D/2.5D WorldEngine
   useEffect(() => {
     const mountEl = canvasMountRef.current;
@@ -331,6 +424,9 @@ export default function App() {
       onLootItem: (id, qty) => applyLootItem(id, qty),
       onDamagePlayer: (d) => handleDamagePlayer(d),
       onMonsterKilled: (tpl) => handleMonsterKilled(tpl),
+      onConsumePrism: handleConsumePrism,
+      onCaptureCompanion: handleCaptureCompanion,
+      onCompanionAssist: handleCompanionAssist,
       onZoneChanged: (zoneId, zoneName) => {
         setPlayer((prev) => {
           const discoveredZones = prev.story.discoveredZones.includes(zoneId)
@@ -359,7 +455,16 @@ export default function App() {
       engine.dispose();
       engineRef.current = null;
     };
-  }, [applyGainXp, applyLootItem, handleDamagePlayer, handleMonsterKilled, pushNotice]);
+  }, [
+    applyGainXp,
+    applyLootItem,
+    handleCaptureCompanion,
+    handleCompanionAssist,
+    handleConsumePrism,
+    handleDamagePlayer,
+    handleMonsterKilled,
+    pushNotice,
+  ]);
 
   useEffect(() => {
     engineRef.current?.syncPlayerState(player);
@@ -385,7 +490,8 @@ export default function App() {
     const timer = window.setInterval(() => {
       setPlayer((prev) => {
         const bonuses = getSkillBonusSummary(prev);
-        const stamGain = 5 * bonuses.speedMultiplier;
+        const weatherStamMult = hudRef.current.weatherEffect?.staminaRegenMultiplier ?? 1;
+        const stamGain = 5 * bonuses.speedMultiplier * weatherStamMult;
         const hpGain = prev.currentZone === 'sunhaven' ? 6 : 1;
         if (prev.hp >= prev.maxHp && prev.stamina >= prev.maxStamina) return prev;
         return {
@@ -398,9 +504,48 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [phase]);
 
+  // Daily login reward check (grants once per local calendar day on game open)
+  useEffect(() => {
+    if (appMode !== 'game' || showCautionModal || dailyCheckDoneRef.current) return;
+    dailyCheckDoneRef.current = true;
+    const grant = claimDailyLoginReward();
+    if (!grant) return;
+
+    sessionDailyGrantRef.current = grant;
+    setDailyReward(grant);
+    setPlayer((prev) => {
+      const next: PlayerState = {
+        ...prev,
+        gold: prev.gold + grant.goldAmount,
+        inventory:
+          grant.rewardKind === 'item' && grant.itemId && grant.itemQty
+            ? addItemToInventory(prev.inventory, grant.itemId, grant.itemQty)
+            : prev.inventory,
+      };
+      if (savedState) {
+        saveLocalPlayerState(next);
+      }
+      return next;
+    });
+    if (grant.rewardKind === 'gold') {
+      audioSynth.playCoin();
+    } else {
+      audioSynth.playGather();
+    }
+    pushNotice(`Daily Login Reward: ${grant.headline}!`, 'loot');
+  }, [appMode, showCautionModal, savedState, addItemToInventory, pushNotice]);
+
+  const isOnlineEnabled = player.settings.onlineMode !== false;
+
   // Mount Elderglen: Shattered Realms —— Online World Plugin
   useEffect(() => {
-    if (phase !== 'playing') return;
+    if (phase !== 'playing' || !isOnlineEnabled) {
+      setIsOnlineConnected(false);
+      setPeers([]);
+      setPingMs(null);
+      engineRef.current?.syncRemotePeers([], playerRef.current.id);
+      return;
+    }
 
     const plugin = new OnlineWorldPlugin(roomId, playerRef.current, {
       onConnectionChange: (connected) => {
@@ -429,7 +574,7 @@ export default function App() {
       plugin.dispose();
       onlinePluginRef.current = null;
     };
-  }, [phase, roomId]);
+  }, [phase, roomId, isOnlineEnabled]);
 
   const handleInteract = useCallback(() => {
     const npcId = engineRef.current?.triggerInteract();
@@ -448,6 +593,24 @@ export default function App() {
         if (!activeNpcId && !activeShopId && !codexTab) {
           handleInteract();
         }
+      } else if (e.code === 'KeyF') {
+        if (!activeNpcId && !activeShopId && !codexTab) {
+          engineRef.current?.triggerThrowCapturePrism();
+        }
+      } else if (
+        ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].includes(e.code) &&
+        !activeNpcId &&
+        !activeShopId &&
+        !codexTab
+      ) {
+        const map: Record<string, EmoteId> = {
+          Digit1: 'cheer',
+          Digit2: 'salute',
+          Digit3: 'meditate',
+          Digit4: 'beckon',
+          Digit5: 'warstance',
+        };
+        engineRef.current?.triggerEmote(map[e.code]);
       } else if (e.code === 'Escape') {
         setActiveNpcId(null);
         setActiveShopId(null);
@@ -473,6 +636,9 @@ export default function App() {
       const stamina = Math.min(prev.maxStamina, prev.stamina + (item.stats?.healStamina || 0));
       return { ...prev, inventory, hp, stamina };
     });
+    if (item.stats?.healHp) {
+      engineRef.current?.spawnPlayerHealSplat(item.stats.healHp);
+    }
     audioSynth.playGather();
     pushNotice(`Used ${item.name}`, 'loot');
   };
@@ -652,7 +818,7 @@ export default function App() {
     <>
       {/* Official Game Portal Website */}
       {appMode === 'website' && (
-        <div className="min-h-screen bg-[#0b111a] text-slate-100 flex flex-col font-sans selection:bg-amber-500 selection:text-slate-950">
+        <div className="min-h-screen bg-[#070a0f] text-slate-100 flex flex-col font-sans selection:bg-amber-500 selection:text-slate-950">
           <WebsiteNavbar
             activeTab={websiteTab}
             onSelectTab={(tab) => {
@@ -666,6 +832,7 @@ export default function App() {
             {websiteTab === 'home' && (
               <HomePage
                 onPlayNow={() => handlePlayNow()}
+                onPlayWithCompanion={handlePlayWithCompanion}
                 onSelectTab={(tab) => {
                   setWebsiteTab(tab);
                   window.location.hash = tab;
@@ -697,7 +864,7 @@ export default function App() {
       <div
         className={
           appMode === 'game'
-            ? 'relative w-screen h-screen overflow-hidden bg-[#0b111a] overscroll-contain select-none'
+            ? 'fixed inset-0 w-screen h-screen overflow-hidden bg-[#0b111a] game-viewport-lock select-none'
             : 'hidden'
         }
       >
@@ -708,6 +875,14 @@ export default function App() {
           <BrowserSwipeCautionModal
             onDismiss={() => setShowCautionModal(false)}
             onExitToWebsite={() => handleExitToWebsite('downloads')}
+          />
+        )}
+
+        {/* Daily Login Reward Modal */}
+        {!showCautionModal && dailyReward && (
+          <DailyRewardModal
+            reward={dailyReward}
+            onClose={() => setDailyReward(null)}
           />
         )}
 
@@ -748,7 +923,18 @@ export default function App() {
               setPlayer((prev) => ({ ...prev, avatar: newAvatar }));
               onlinePluginRef.current?.sendAvatarUpdate(newAvatar, newAvatar.name, player.level);
             } else {
-              const fresh = createStarterPlayerState(newAvatar);
+              let fresh = createStarterPlayerState(newAvatar);
+              const granted = sessionDailyGrantRef.current;
+              if (granted) {
+                fresh = {
+                  ...fresh,
+                  gold: fresh.gold + granted.goldAmount,
+                  inventory:
+                    granted.rewardKind === 'item' && granted.itemId && granted.itemQty
+                      ? addItemToInventory(fresh.inventory, granted.itemId, granted.itemQty)
+                      : fresh.inventory,
+                };
+              }
               setPlayer(fresh);
               saveLocalPlayerState(fresh);
               engineRef.current?.teleportToZone('sunhaven');
@@ -770,6 +956,8 @@ export default function App() {
           notifications={notifications}
           onAttack={() => engineRef.current?.triggerPrimaryAttack()}
           onSkillBurst={() => engineRef.current?.triggerSkillBurst()}
+          onThrowPrism={() => engineRef.current?.triggerThrowCapturePrism()}
+          onTriggerEmote={(emote) => engineRef.current?.triggerEmote(emote)}
           onJump={() => engineRef.current?.triggerJump()}
           onDodge={() => engineRef.current?.triggerDodge()}
           onInteract={handleInteract}
@@ -777,8 +965,18 @@ export default function App() {
           onOpenCodex={(t) => setCodexTab(t || 'inventory')}
           onUseConsumable={handleUseConsumable}
           onToggleMute={() => handleUpdateSettings({ audioMuted: !player.settings.audioMuted })}
+          onToggleOnlineMode={() => {
+            const next = !(player.settings.onlineMode !== false);
+            handleUpdateSettings({ onlineMode: next });
+            pushNotice(
+              next
+                ? `Reconnecting to Online Realm (${roomId})...`
+                : 'Switched to Offline Solo Mode (Local AI & Single-Player)',
+              'info'
+            );
+          }}
           onSendChat={(text) => {
-            if (isOnlineConnected) {
+            if (isOnlineConnected && isOnlineEnabled) {
               onlinePluginRef.current?.sendChat(text);
             } else {
               setChatMessages((prev) => [
@@ -793,6 +991,7 @@ export default function App() {
             }
           }}
           onTeleportZone={(z: ZoneId) => engineRef.current?.teleportToZone(z)}
+          onCycleWeather={() => engineRef.current?.cycleWeather()}
           onExitToWebsite={() => handleExitToWebsite('home')}
         />
       )}
@@ -852,6 +1051,29 @@ export default function App() {
           onEquipItem={handleEquipItem}
           onUseConsumable={handleUseConsumable}
           onCraftRecipe={handleCraftRecipe}
+          onSelectCompanion={(uid) => {
+            setPlayer((prev) => ({ ...prev, activeCompanionUid: uid }));
+            pushNotice(uid ? 'Spirit-Kin deployed beside you!' : 'Spirit-Kin recalled to Sanctuary.', 'info');
+          }}
+          onFeedCompanion={(uid) => {
+            const hasStew = (player.inventory.find((i) => i.itemId === 'food-stew')?.quantity || 0) > 0;
+            const feedItemId = hasStew ? 'food-stew' : 'mat-sunleaf';
+            setPlayer((prev) => {
+              const entry = prev.inventory.find((i) => i.itemId === feedItemId);
+              if (!entry || entry.quantity <= 0) return prev;
+              const inventory = prev.inventory
+                .map((i) => (i.itemId === feedItemId ? { ...i, quantity: i.quantity - 1 } : i))
+                .filter((i) => i.quantity > 0);
+              const companions = prev.companions.map((c) => {
+                if (c.uid !== uid) return c;
+                const res = grantCompanionBondXp({ ...c, hp: c.maxHp }, 25);
+                return res.updated;
+              });
+              return { ...prev, inventory, companions };
+            });
+            audioSynth.playGather();
+            pushNotice('Fed Spirit-Kin (+25 Bond XP & Full HP)!', 'loot');
+          }}
           onUpdateSettings={handleUpdateSettings}
           onImportSave={(imported) => {
             setPlayer(imported);
@@ -859,6 +1081,9 @@ export default function App() {
             engineRef.current?.teleportToZone(imported.currentZone || 'sunhaven');
           }}
           onChangeRoom={(newRoom) => {
+            if (player.settings.onlineMode === false) {
+              handleUpdateSettings({ onlineMode: true });
+            }
             setRoomId(newRoom);
             onlinePluginRef.current?.setRoom(newRoom);
             setPeers([]);

@@ -6,6 +6,7 @@ import {
   Download,
   Globe,
   Hammer,
+  HeartHandshake,
   Settings,
   Shield,
   Sparkles,
@@ -21,6 +22,7 @@ import {
   xpForSubSkill,
 } from '../data/worldData';
 import { exportCharacterEnvelope, importCharacterEnvelope } from '../engine/cryptoSave';
+import { bondXpForNextLevel } from '../engine/companionSystem';
 import { getSkillBonusSummary } from '../engine/localStoryWeaver';
 import type {
   LocalAiSettings,
@@ -30,6 +32,7 @@ import type {
 } from '../types/game';
 import { RealmBrowser } from './RealmBrowser';
 import { DownloadsModal } from './DownloadsModal';
+import { VERSION_NAME, VERSION_CODE } from '../version';
 
 interface CharacterCodexModalProps {
   initialTab: string;
@@ -40,6 +43,8 @@ interface CharacterCodexModalProps {
   onEquipItem: (itemId: string) => void;
   onUseConsumable: (itemId: string) => void;
   onCraftRecipe: (recipeId: string) => void;
+  onSelectCompanion: (uid: string | null) => void;
+  onFeedCompanion: (uid: string) => void;
   onUpdateSettings: (partial: Partial<LocalAiSettings>) => void;
   onImportSave: (state: PlayerState) => void;
   onChangeRoom: (newRoomId: string) => void;
@@ -50,6 +55,7 @@ interface CharacterCodexModalProps {
 
 const TABS = [
   { id: 'inventory', label: 'Pack & Gear', icon: Backpack },
+  { id: 'kin', label: 'Spirit-Kin Sanctuary', icon: HeartHandshake },
   { id: 'skills', label: 'Skills', icon: Sparkles },
   { id: 'craft', label: 'Craft Web', icon: Hammer },
   { id: 'quests', label: 'Quests & Lore', icon: BookOpen },
@@ -67,6 +73,8 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
   onEquipItem,
   onUseConsumable,
   onCraftRecipe,
+  onSelectCompanion,
+  onFeedCompanion,
   onUpdateSettings,
   onImportSave,
   onChangeRoom,
@@ -271,6 +279,107 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
             </div>
           )}
 
+          {tab === 'kin' && (
+            <div className="space-y-5">
+              <div className="rounded-xl border border-emerald-700/50 bg-[#071816]/85 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-bold text-emerald-300 flex items-center gap-2">
+                    <HeartHandshake className="w-4 h-4" />
+                    Spirit-Kin Taming &amp; Companion Roster ({player.companions?.length || 0})
+                  </h3>
+                  <p className="text-xs text-slate-300 mt-1">
+                    Weaken wild frontier beasts and throw a Meridian Binding Prism (<span className="font-mono text-sky-300">F</span>) to tame them. Deployed Spirit-Kin fight beside you, heal you, or boost harvests!
+                  </p>
+                </div>
+                <div className="text-xs font-mono-num px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sky-300 shrink-0">
+                  Binding Prisms: {getQty('item-binding-prism')}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {(player.companions || []).map((kin) => {
+                  const isDeployed = player.activeCompanionUid === kin.uid;
+                  const req = bondXpForNextLevel(kin.level);
+                  const bondPct = Math.min(100, Math.round((kin.bondXp / Math.max(1, req)) * 100));
+                  const canFeed = getQty('food-stew') > 0 || getQty('mat-sunleaf') > 0;
+                  const rolePerk =
+                    kin.role === 'vanguard'
+                      ? 'Vanguard · Rapid companion strikes in battle'
+                      : kin.role === 'mender'
+                        ? 'Mender · Periodically heals your HP in the field'
+                        : 'Gatherer · +35% bonus harvest yield & combat assist';
+
+                  return (
+                    <div
+                      key={kin.uid}
+                      className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${
+                        isDeployed
+                          ? 'border-emerald-500/80 bg-emerald-950/25'
+                          : 'border-slate-800 bg-slate-900/60'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-white flex items-center gap-2">
+                            <span
+                              className="inline-block w-3 h-3 rounded-full"
+                              style={{ backgroundColor: kin.accentColor }}
+                            />
+                            {kin.name}
+                          </span>
+                          <span className="text-xs font-mono-num text-emerald-300">
+                            Kin Lv {kin.level}
+                          </span>
+                        </div>
+
+                        <div className="text-xs text-sky-300 mt-1 font-medium">{rolePerk}</div>
+
+                        <div className="mt-2.5 flex items-center gap-4 text-xs font-mono-num text-slate-300">
+                          <span>HP {Math.ceil(kin.hp)}/{kin.maxHp}</span>
+                          <span>ATK {kin.attack}</span>
+                          <span className="capitalize">Origin: {kin.zoneId}</span>
+                        </div>
+
+                        <div className="mt-2">
+                          <div className="flex justify-between text-[11px] font-mono-num text-slate-400">
+                            <span>Bond XP</span>
+                            <span>{kin.bondXp}/{req}</span>
+                          </div>
+                          <div className="mt-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                            <div className="h-full bg-sky-400" style={{ width: `${bondPct}%` }} />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => onSelectCompanion(isDeployed ? null : kin.uid)}
+                          className={`flex-1 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                            isDeployed
+                              ? 'bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700'
+                              : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                          }`}
+                        >
+                          {isDeployed ? 'Recall to Sanctuary' : 'Deploy Beside You'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!canFeed}
+                          onClick={() => onFeedCompanion(kin.uid)}
+                          title="Feed 1× Hearthfire Ration or Sunleaf Herb for +25 Bond XP"
+                          className="min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                        >
+                          Feed (+Bond)
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {tab === 'skills' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {SUB_SKILLS.map((sk) => {
@@ -415,6 +524,33 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
 
           {tab === 'realms' && (
             <div className="space-y-6">
+              <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-semibold text-white">
+                    World Connection Mode:{' '}
+                    <span className={player.settings.onlineMode === false ? 'text-amber-400' : 'text-emerald-400'}>
+                      {player.settings.onlineMode === false ? 'Offline Solo' : 'Online Multiplayer'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1">
+                    {player.settings.onlineMode === false
+                      ? 'Playing solo offline using Local Story Weaver / local saves with zero WebSocket traffic.'
+                      : 'Connected to live WebSocket realms with synced players, bosses, chat, and online AI.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onUpdateSettings({ onlineMode: player.settings.onlineMode === false })}
+                  className={`min-h-[38px] px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 border transition-colors ${
+                    player.settings.onlineMode === false
+                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500'
+                      : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/40'
+                  }`}
+                >
+                  {player.settings.onlineMode === false ? 'Switch to Online Mode' : 'Switch to Offline Solo'}
+                </button>
+              </div>
+
               <div className="rounded-xl border border-sky-800/40 bg-gradient-to-r from-sky-950/40 to-slate-900/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="text-sm font-semibold text-white flex items-center gap-2">
@@ -587,8 +723,27 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
               </div>
 
               <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
-                <h3 className="text-sm font-semibold text-white">Offline Narrative &amp; Performance</h3>
+                <h3 className="text-sm font-semibold text-white">Online / Offline Mode &amp; Performance</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={player.settings.onlineMode !== false}
+                      onChange={(e) => onUpdateSettings({ onlineMode: e.target.checked })}
+                    />
+                    Online Multiplayer &amp; Live AI Enabled
+                  </label>
+                  <label className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={player.settings.batterySaver}
+                      onChange={(e) => onUpdateSettings({ batterySaver: e.target.checked })}
+                    />
+                    Battery Saver Mode (1x Pixel Ratio)
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <label className="block text-xs text-slate-300">
                     Offline Narrative Fallback
                     <select
@@ -604,21 +759,26 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
                       <option value="local-ollama">Local Ollama Endpoint</option>
                     </select>
                   </label>
-                  <label className="flex items-center gap-2 text-xs text-slate-200 pt-5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={player.settings.batterySaver}
-                      onChange={(e) => onUpdateSettings({ batterySaver: e.target.checked })}
-                    />
-                    Battery Saver Mode (1x Pixel Ratio)
-                  </label>
+
+                  {player.settings.engineMode === 'local-ollama' && (
+                    <label className="block text-xs text-slate-300">
+                      Ollama Endpoint URL
+                      <input
+                        type="text"
+                        value={player.settings.ollamaEndpoint}
+                        onChange={(e) => onUpdateSettings({ ollamaEndpoint: e.target.value })}
+                        placeholder="http://localhost:11434"
+                        className="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
+                      />
+                    </label>
+                  )}
                 </div>
               </div>
 
               <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
                 <h3 className="text-sm font-semibold text-white flex items-center justify-between">
                   <span>Client &amp; Mobile Downloads</span>
-                  <span className="text-[10px] text-amber-400 font-mono">v1.1.0 (Build 2)</span>
+                  <span className="text-[10px] text-amber-400 font-mono">v{VERSION_NAME} (Build {VERSION_CODE})</span>
                 </h3>
                 <p className="text-xs text-slate-400">
                   Download standalone packages for Android (PG-13 or 18+ APK), Apple iOS (.ipa), or Google Chrome PC launcher (.html).

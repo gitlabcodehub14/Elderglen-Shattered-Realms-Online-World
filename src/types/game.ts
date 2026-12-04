@@ -244,6 +244,7 @@ export interface StoryMemoryState {
 }
 
 export interface LocalAiSettings {
+  onlineMode?: boolean;
   engineMode: 'local-weaver' | 'local-ollama';
   ollamaEndpoint: string;
   ollamaModel: string;
@@ -252,6 +253,36 @@ export interface LocalAiSettings {
   renderScale: number;
   touchControlsMode: 'auto' | 'always' | 'off';
   audioMuted: boolean;
+}
+
+export type CompanionRole = 'vanguard' | 'gatherer' | 'mender';
+
+export type EmoteId = 'cheer' | 'salute' | 'meditate' | 'beckon' | 'warstance';
+
+export type HitSplatKind =
+  | 'melee'
+  | 'arcane'
+  | 'crit'
+  | 'companion'
+  | 'status'
+  | 'heal'
+  | 'damage';
+
+export interface CompanionKinState {
+  uid: string;
+  templateId: string;
+  name: string;
+  zoneId: ZoneId;
+  level: number;
+  bondXp: number;
+  hp: number;
+  maxHp: number;
+  attack: number;
+  bodyColor: string;
+  accentColor: string;
+  scale: number;
+  role: CompanionRole;
+  capturedAt: number;
 }
 
 export interface PlayerState {
@@ -274,6 +305,8 @@ export interface PlayerState {
   inventory: InventoryEntry[];
   skills: Record<SubSkillId, SubSkillState>;
   quests: QuestDef[];
+  companions: CompanionKinState[];
+  activeCompanionUid: string | null;
   story: StoryMemoryState;
   settings: LocalAiSettings;
   lastSavedAt: number;
@@ -301,6 +334,17 @@ export interface ChatMessage {
   isSystem?: boolean;
 }
 
+export type WeatherState = 'Clear' | 'Rain' | 'Fog';
+
+export interface WeatherStatusEffect {
+  id: 'sunlit-vigor' | 'rain-chill' | 'mist-shroud';
+  label: string;
+  description: string;
+  staminaRegenMultiplier: number;
+  moveSpeedMultiplier: number;
+  defenseDelta: number;
+}
+
 export interface WorldHudSnapshot {
   hp: number;
   maxHp: number;
@@ -308,11 +352,31 @@ export interface WorldHudSnapshot {
   maxStamina: number;
   zoneId: ZoneId;
   zoneName: string;
+  weather: WeatherState;
+  weatherEffect: WeatherStatusEffect | null;
   fps: number;
   nearbyNpcId: string | null;
   nearbyNpcName: string | null;
   nearbyResourceName: string | null;
   nearbyResourceId: string | null;
+  activeEmote: EmoteId | null;
+  bindingPrisms: number;
+  nearbyBindableMonster: {
+    uid: string;
+    name: string;
+    hpRatio: number;
+    level: number;
+  } | null;
+  activeCompanion: {
+    uid: string;
+    name: string;
+    level: number;
+    bondXp: number;
+    hp: number;
+    maxHp: number;
+    role: CompanionRole;
+    accentColor: string;
+  } | null;
   activeBoss: {
     id: string;
     name: string;
@@ -323,7 +387,7 @@ export interface WorldHudSnapshot {
   playerPos: { x: number; z: number; ry: number };
   entitiesForRadar: Array<{
     id: string;
-    kind: 'npc' | 'shop' | 'monster' | 'boss' | 'peer' | 'resource';
+    kind: 'npc' | 'shop' | 'monster' | 'boss' | 'peer' | 'resource' | 'companion';
     x: number;
     z: number;
     label: string;

@@ -4,129 +4,98 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Elderglen: Shattered Realms —— Online World - PC Chrome Launcher</title>
-  <meta name="description" content="Official Google Chrome Browser Launcher for Elderglen: Shattered Realms —— Online World.">
-  <meta name="theme-color" content="#0b111a">
+  <meta name="description" content="Google Chrome Launcher for Elderglen: Shattered Realms —— Online World.">
+  <meta name="theme-color" content="#070a0f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at 50% 20%, #152238 0%, #080d14 100%);
+      background: radial-gradient(circle at 50% 20%, #121c2e 0%, #070a0f 100%);
       color: #f1f5f9;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 24px;
     }
     .launcher-card {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 20px;
-      padding: 40px;
-      max-width: 640px;
+      background: rgba(11, 16, 25, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 36px;
+      max-width: 560px;
       width: 100%;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(56, 189, 248, 0.15);
-      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 50px -14px rgba(0, 0, 0, 0.8);
       text-align: center;
     }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid rgba(245, 158, 11, 0.4);
+    .eyebrow {
       color: #fbbf24;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
     }
     h1 {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 800;
-      letter-spacing: 2px;
-      background: linear-gradient(135deg, #fde68a 0%, #f59e0b 50%, #38bdf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 10px;
-      line-height: 1.2;
+      letter-spacing: 1.5px;
+      color: #ffffff;
+      margin-bottom: 8px;
     }
     .subtitle {
       color: #94a3b8;
-      font-size: 14px;
-      margin-bottom: 24px;
-      letter-spacing: 1px;
+      font-size: 13px;
+      margin-bottom: 22px;
     }
     p {
       color: #cbd5e1;
-      font-size: 15px;
+      font-size: 14px;
       line-height: 1.6;
-      margin-bottom: 30px;
+      margin-bottom: 26px;
     }
     .btn-group {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 16px 28px;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 600;
+      padding: 14px 24px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       cursor: pointer;
-      text-decoration: none;
-      transition: all 0.2s ease;
       border: none;
     }
     .btn-primary {
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      color: #0b111a;
-      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
-    }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      background: #f59e0b;
+      color: #070a0f;
     }
     .btn-secondary {
-      background: #1e293b;
+      background: #0f172a;
       color: #e2e8f0;
-      border: 1px solid #334155;
+      border: 1px solid rgba(255,255,255,0.14);
     }
-    .btn-secondary:hover {
-      background: #334155;
-      color: #ffffff;
-    }
-    .features {
-      margin-top: 32px;
-      padding-top: 24px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+    .notice {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
       font-size: 12px;
-      color: #94a3b8;
-    }
-    .feature-item strong {
-      display: block;
-      color: #e2e8f0;
-      font-size: 13px;
-      margin-bottom: 2px;
+      text-align: left;
+      line-height: 1.5;
     }
     .footer-meta {
-      margin-top: 24px;
+      margin-top: 22px;
       font-size: 11px;
       color: #64748b;
     }
@@ -134,44 +103,21 @@
 </head>
 <body>
   <div class="launcher-card">
-    <div class="badge">Google Chrome PC Web Player</div>
+    <div class="eyebrow">Google Chrome PC Launcher</div>
     <h1>Elderglen: Shattered Realms —— Online World</h1>
-    <div class="subtitle">Version 1.1.0 (Build 2) · 3D & 2.5D Open World Explorer</div>
+    <div class="subtitle">v1.2.0 (Build 3) · Elderglen Interactive</div>
     <p>
-      Launch directly into the synchronized realms of Elderglen with high-fidelity WebGL graphics,
-      instant WebSocket realm peer discovery, synchronized world boss encounters, and offline local story engine.
+      Launch straight into synchronized 3D realms with Spirit-Kin companions, emotes, color-coded combat hit splats, and offline story mode.
     </p>
-
     <div class="btn-group">
-      <button class="btn btn-primary" onclick="launchGame()">
-        <span>▶</span> Play in Chrome (Full Screen)
-      </button>
-      <button class="btn btn-secondary" onclick="installDesktopPWA()">
-        <span>⭳</span> Add / Install Chrome Desktop App
-      </button>
+      <button class="btn btn-primary" onclick="launchGame()">Play Now in Chrome</button>
+      <button class="btn btn-secondary" onclick="showInstallTip()">Desktop App Install Guide</button>
     </div>
-
-    <div class="features">
-      <div class="feature-item">
-        <strong>Cross-Platform</strong>
-        <span>Realms link PC &amp; Mobile</span>
-      </div>
-      <div class="feature-item">
-        <strong>Hardware WebGL</strong>
-        <span>Smooth 60 FPS Three.js</span>
-      </div>
-      <div class="feature-item">
-        <strong>Offline Engine</strong>
-        <span>Play anywhere, anytime</span>
-      </div>
+    <div id="pwaTip" class="notice">
+      Launch the game in Chrome, then click the Install icon on the right side of the Chrome address bar to run as a standalone desktop window.
     </div>
-
-    <div style="margin-top:20px; padding:12px 16px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:10px; font-size:12px; color:#fde68a; line-height:1.5; text-align:left;">
-      <strong>⚠️ Caution for Browser Play:</strong> Swiping down from the very top of your viewable screen area will cause the page to be refreshed and the session will restart. Use Fullscreen mode or avoid top-edge downward swipes during combat.
-    </div>
-
     <div class="footer-meta">
-      Package ID: com.elderglen.shatteredrealms · Build v1.1.0 #2 · 100% Custom Engine
+      com.elderglen.shatteredrealms · v1.2.0 · Privacy-Shielded Build
     </div>
   </div>
 
@@ -180,13 +126,9 @@
       const origin = window.location.origin ? window.location.origin : '';
       window.location.href = origin + '/#play';
     }
-
-    function installDesktopPWA() {
-      if ('serviceWorker' in navigator) {
-        alert('To install Elderglen: Shattered Realms —— Online World as a standalone Chrome desktop application:\n\n1. Open the game in Chrome\n2. Click the Install icon (computer with down arrow) in the right side of Chrome address bar\n3. Click Install to add to desktop and launch windowed without browser tabs.');
-      } else {
-        launchGame();
-      }
+    function showInstallTip() {
+      const el = document.getElementById('pwaTip');
+      if (el) el.style.display = 'block';
     }
   </script>
 </body>
