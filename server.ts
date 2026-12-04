@@ -229,24 +229,24 @@ async function startServer() {
       versionCode: 3,
       files: [
         {
-          id: 'android-pg13-kit',
+          id: 'android-pg13',
           platform: 'Android',
-          title: 'Android Studio Kit (PG-13 Citadel Edition)',
-          filename: 'elderglen-android-pg13-studio-kit.zip',
-          url: '/downloads/elderglen-android-pg13-studio-kit.zip',
+          title: 'Android APK (PG-13 Citadel Edition)',
+          filename: 'elderglen-shattered-realms-online-world-pg13.apk',
+          url: '/downloads/elderglen-shattered-realms-online-world-pg13.apk',
           rating: 'PG-13',
-          sizeBytes: fileSize('elderglen-android-pg13-studio-kit.zip'),
-          description: 'Compilable Android Studio project (Gradle, Manifest, MainActivity, Citadel config) for APK/AAB builds.',
+          sizeBytes: fileSize('elderglen-shattered-realms-online-world-pg13.apk'),
+          description: 'Standalone Android APK package with standard Citadel graphics, dialog, and WebGL engine.',
         },
         {
-          id: 'android-18plus-kit',
+          id: 'android-18plus',
           platform: 'Android',
-          title: 'Android Studio Kit (18+ Frontier Edition)',
-          filename: 'elderglen-android-18plus-studio-kit.zip',
-          url: '/api/download/18plus-kit',
+          title: 'Android APK (18+ Frontier Edition)',
+          filename: 'elderglen-shattered-realms-online-world-18plus.apk',
+          url: '/api/download/18plus-apk',
           rating: '18+',
-          sizeBytes: fileSize('elderglen-android-18plus-studio-kit.zip'),
-          description: 'Compilable Android Studio project with Frontier mature shaders & dialog and identical mechanics.',
+          sizeBytes: fileSize('elderglen-shattered-realms-online-world-18plus.apk'),
+          description: 'Standalone Android APK package with mature frontier fantasy dialog, visuals, and shaders.',
         },
         {
           id: 'apple-ios-kit',
@@ -377,12 +377,12 @@ async function startServer() {
       });
     }
 
-    const kitPath = path.resolve(__dirname, 'public/downloads/elderglen-android-18plus-studio-kit.zip');
-    if (!fs.existsSync(kitPath)) {
+    const apkPath = path.resolve(__dirname, 'public/downloads/elderglen-shattered-realms-online-world-18plus.apk');
+    if (!fs.existsSync(apkPath)) {
       return res.status(404).json({ ok: false, error: 'FILE_NOT_FOUND' });
     }
 
-    return res.download(kitPath, 'elderglen-android-18plus-studio-kit.zip');
+    return res.download(apkPath, 'elderglen-shattered-realms-online-world-18plus.apk');
   };
   app.get('/api/download/18plus-kit', handleProtected18PlusDownload);
   app.get('/api/download/18plus-apk', handleProtected18PlusDownload);

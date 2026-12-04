@@ -924,7 +924,7 @@ export default function App() {
       <div
         className={
           appMode === 'game'
-            ? 'fixed inset-0 w-screen h-screen overflow-hidden bg-[#0b111a] game-viewport-lock select-none'
+            ? 'fixed inset-0 w-full h-[100dvh] overflow-hidden bg-[#0b111a] game-viewport-lock select-none'
             : 'hidden'
         }
       >

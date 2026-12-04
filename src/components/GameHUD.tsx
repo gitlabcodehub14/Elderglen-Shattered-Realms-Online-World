@@ -149,7 +149,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 md:p-5">
+    <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2 sm:p-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] overflow-hidden">
       {/* Top Bar: Left Vitals + Spirit-Kin Companion | Center Boss Bar | Right Online Realm & Radar */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-2.5 pointer-events-auto w-64 sm:w-72">
