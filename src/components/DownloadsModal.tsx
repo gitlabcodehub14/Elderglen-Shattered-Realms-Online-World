@@ -31,24 +31,24 @@ const DOWNLOAD_ITEMS: DownloadItem[] = [
     description: 'Pre-linked standalone HTML launcher file that connects directly to this live realm URL.',
   },
   {
-    id: 'kit-pg13',
+    id: 'apk-pg13',
     platform: 'android',
-    title: 'Android Studio Kit · Citadel',
-    filename: 'elderglen-android-pg13-studio-kit.zip',
-    url: '/downloads/elderglen-android-pg13-studio-kit.zip',
+    title: 'Android APK · Citadel Edition',
+    filename: 'elderglen-shattered-realms-online-world-pg13.apk',
+    url: '/downloads/elderglen-shattered-realms-online-world-pg13.apk',
     ratingLabel: 'PG-13',
     ratingColor: 'text-emerald-400',
-    description: 'Compilable Gradle + AndroidManifest project for building a signed Citadel APK/AAB.',
+    description: 'Standalone Android APK package with standard Citadel graphics and WebGL gameplay engine.',
   },
   {
-    id: 'kit-18plus',
+    id: 'apk-18plus',
     platform: 'android',
-    title: 'Android Studio Kit · Frontier',
-    filename: 'elderglen-android-18plus-studio-kit.zip',
-    url: '/api/download/18plus-kit',
+    title: 'Android APK · Frontier Edition',
+    filename: 'elderglen-shattered-realms-online-world-18plus.apk',
+    url: '/api/download/18plus-apk',
     ratingLabel: '18+ Mature',
     ratingColor: 'text-rose-400',
-    description: 'Identical mechanics paired with Frontier mature shaders & dialogue source config.',
+    description: 'Identical mechanics paired with dark fantasy combat shaders and mature dialogue.',
   },
   {
     id: 'kit-ios',
@@ -71,10 +71,10 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-white/10 bg-[#0b1019]">
           <div>
             <h2 className="text-lg font-bold text-white font-display">
-              Install App &amp; Client Kits
+              Install App &amp; Android APKs
             </h2>
             <p className="text-xs text-slate-400 font-mono-num">
-              v{VERSION_NAME} · Direct Browser/Mobile App Install &amp; Native Build Kits
+              v{VERSION_NAME} · Direct PWA Install, Android APKs &amp; iOS Xcode Kit
             </p>
           </div>
           <div className="flex items-center gap-2.5">
@@ -117,7 +117,7 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
                 </p>
               </div>
 
-              {item.id === 'kit-18plus' ? (
+              {item.id === 'apk-18plus' ? (
                 <button
                   type="button"
                   onClick={() => setShowAgeModal(true)}
@@ -146,8 +146,8 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
           onClose={() => setShowAgeModal(false)}
           onSelectPg13Instead={() => {
             const link = document.createElement('a');
-            link.href = '/downloads/elderglen-android-pg13-studio-kit.zip';
-            link.download = 'elderglen-android-pg13-studio-kit.zip';
+            link.href = '/downloads/elderglen-shattered-realms-online-world-pg13.apk';
+            link.download = 'elderglen-shattered-realms-online-world-pg13.apk';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
