@@ -1,0 +1,31 @@
+PROPRIETARY SOFTWARE AND ASSET LICENSE — ALL RIGHTS RESERVED
+
+1. PROPRIETARY OWNERSHIP
+All original source code, game mechanics, world definitions, lore, UI layouts,
+custom Canvas renderers, generated artwork (app/src/main/res/drawable/img_*.jpg,
+graphics_assets/), adaptive/mipmap icons, and save schemas in this repository
+("Elderglen™") are the exclusive proprietary intellectual property of the copyright
+holder.
+
+2. RESTRICTIONS
+No part of the proprietary source code, UI, compiled binaries, artwork, or visual
+assets may be copied, reproduced, redistributed, republished, sublicensed, scraped,
+decompiled, or used in derivative works or commercial products without prior
+express written permission from the copyright holder, except as expressly permitted
+by mandatory applicable law.
+
+3. THIRD-PARTY OPEN-SOURCE EXCLUSION
+This proprietary license applies strictly to the original Elderglen application
+files and assets. Third-party libraries (AndroidX, Jetpack Compose, Room, Kotlin,
+Moshi, Retrofit, OkHttp) and bundled Google Fonts (Cinzel, Spectral, JetBrains Mono)
+remain governed by their respective Apache 2.0 and SIL Open Font License 1.1 terms,
+as listed in legal/THIRD_PARTY_LICENSES.md.
+
+|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|
+| Developer: Doggybeard1                     |
+| Company: Elderglen                         |
+| Organization Name: Doggybeard1-Enterprises |
+| Email: gitlab.code.hub.14@gmail.com        |
+| Copyright (c) 2026                         |
+| All Rights Reserved                        |
+|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|

@@ -185,7 +185,42 @@ async function startServer() {
           description: 'Direct offline/online browser launcher file for Google Chrome & Chromium on PC/Mac.',
         },
       ],
+      legalZipUrl: '/downloads/Legal.zip',
     });
+  });
+
+  // Legal & Compliance Document Endpoints (Strict Allowlist)
+  const ALLOWED_LEGAL_DOCS = new Set([
+    'LICENSE',
+    'PRIVACY_POLICY.md',
+    'TERMS_OF_SERVICE.md',
+    'COPYRIGHT_AND_TRADEMARKS.md',
+    'THIRD_PARTY_LICENSES.md',
+    'GOOGLE_PLAY_COMPLIANCE_CHECKLIST.md',
+    'APPLE_APP_STORE_AND_CHROME_COMPLIANCE.md',
+    'DATA_RETENTION_AND_DELETION_POLICY.md',
+    'LEGAL_AND_INSURANCE_GUIDE.md',
+  ]);
+
+  app.get('/api/legal', (_req, res) => {
+    res.json({
+      ok: true,
+      zipUrl: '/downloads/Legal.zip',
+      documents: Array.from(ALLOWED_LEGAL_DOCS),
+    });
+  });
+
+  app.get('/api/legal/:doc', (req, res) => {
+    const docName = String(req.params.doc || '');
+    if (!ALLOWED_LEGAL_DOCS.has(docName)) {
+      return res.status(404).json({ ok: false, error: 'DOCUMENT_NOT_FOUND' });
+    }
+    const filePath = path.resolve(__dirname, 'legal', docName);
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ ok: false, error: 'DOCUMENT_MISSING' });
+    }
+    const content = fs.readFileSync(filePath, 'utf-8');
+    res.json({ ok: true, filename: docName, content });
   });
 
   // 18+ Age Verification & Legal Waiver Endpoint

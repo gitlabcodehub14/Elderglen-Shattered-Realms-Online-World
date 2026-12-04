@@ -1,0 +1,49 @@
+PROPRIETARY SOFTWARE AND ASSET LICENSE — ALL RIGHTS RESERVED
+
+================================================================================
+Elderglen: Shattered Realms —— Online World (v1.1.0 · Build 2)
+Copyright © 2026 Doggybeard1-Enterprises (Developer: Doggybeard1 / Ryan Wright)
+================================================================================
+
+1. PROPRIETARY OWNERSHIP
+All original source code, 3D/2.5D WebGL WorldEngine renderers, OnlineWorldPlugin
+networking modules, game mechanics, world definitions, lore, UI layouts,
+generated artwork (src/assets/images/*, public/icon.svg), adaptive icons,
+platform builds (PG-13 Citadel APK, 18+ Frontier APK, Apple iOS IPA, Google
+Chrome PC Web Player), and encrypted save schemas (".elderglen") in this
+repository ("Elderglen: Shattered Realms —— Online World") are the exclusive
+proprietary intellectual property of the copyright holder.
+
+2. RESTRICTIONS
+No part of the proprietary source code, UI, compiled binaries, artwork, sound
+synthesis, or visual assets may be copied, reproduced, redistributed, republished,
+sublicensed, scraped, reverse-engineered, decompiled, or used in derivative works
+or commercial products without prior express written permission from the
+copyright holder, except as expressly permitted by mandatory applicable law.
+
+3. EDITION PARITY & CONTENT LICENSING
+Both the PG-13 Citadel Edition (com.elderglen.shatteredrealms.onlineworld) and
+the 18+ Frontier Edition (com.elderglen.shatteredrealms.onlineworld.frontier), as
+well as the Apple iOS package (com.elderglen.shatteredrealms) and Google Chrome
+Web Edition, remain 100% covered under this proprietary license. Access to the
+18+ Frontier Edition requires mandatory age verification (18+) and acceptance of
+the Legal Waiver Agreement.
+
+4. THIRD-PARTY OPEN-SOURCE EXCLUSION
+This proprietary license applies strictly to the original Elderglen: Shattered
+Realms —— Online World application files and custom assets. Third-party open-
+source libraries (React, Three.js, Express, ws, Lucide, Motion, Tailwind CSS,
+@google/genai, Vite, dotenv) and bundled Google Fonts (Cinzel, Plus Jakarta Sans,
+JetBrains Mono) remain governed by their respective MIT, ISC, BSD-2-Clause,
+Apache 2.0, and SIL Open Font License 1.1 terms, as documented in
+THIRD_PARTY_LICENSES.md.
+
++------------------------------------------------------------------------------+
+| Developer / Creator : Doggybeard1 (Ryan Wright)                              |
+| Brand / Product     : Elderglen: Shattered Realms —— Online World            |
+| Organization Name   : Doggybeard1-Enterprises                                |
+| Primary Email       : work.ryan.wright@gmail.com                             |
+| Repository Email    : gitlab.code.hub.14@gmail.com                           |
+| Version             : 1.1.0 (versionCode: 2)                                 |
+| Copyright (c) 2026  : Doggybeard1-Enterprises — All Rights Reserved          |
++------------------------------------------------------------------------------+

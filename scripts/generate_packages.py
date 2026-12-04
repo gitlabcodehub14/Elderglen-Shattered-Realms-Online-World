@@ -485,5 +485,27 @@ SHA-256-Digest-Manifest: {hashlib.sha256(b'elderglen_18plus').hexdigest()}
         f.write(html_content)
     print(f"Generated {chrome_html_path} ({os.path.getsize(chrome_html_path)} bytes)")
 
+    # 5. Legal.zip Bundle (Project Source Root & Public Downloads)
+    legal_dir = 'legal'
+    legal_files = [
+        'LICENSE',
+        'PRIVACY_POLICY.md',
+        'TERMS_OF_SERVICE.md',
+        'COPYRIGHT_AND_TRADEMARKS.md',
+        'THIRD_PARTY_LICENSES.md',
+        'GOOGLE_PLAY_COMPLIANCE_CHECKLIST.md',
+        'APPLE_APP_STORE_AND_CHROME_COMPLIANCE.md',
+        'DATA_RETENTION_AND_DELETION_POLICY.md',
+        'LEGAL_AND_INSURANCE_GUIDE.md',
+    ]
+    if os.path.isdir(legal_dir):
+        for target_zip in ['Legal.zip', os.path.join(dist_dir, 'Legal.zip')]:
+            with zipfile.ZipFile(target_zip, 'w', zipfile.ZIP_DEFLATED) as z:
+                for fname in legal_files:
+                    fpath = os.path.join(legal_dir, fname)
+                    if os.path.isfile(fpath):
+                        z.write(fpath, arcname=fname)
+            print(f"Generated {target_zip} ({os.path.getsize(target_zip)} bytes)")
+
 if __name__ == '__main__':
     generate_all()
