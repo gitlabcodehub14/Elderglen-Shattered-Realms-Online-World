@@ -10,7 +10,6 @@ import {
 } from '../data/worldData';
 import type {
   AvatarConfig,
-  CompanionKinState,
   EmoteId,
   HitSplatKind,
   MonsterTemplate,

@@ -127,7 +127,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Ready-to-compile Android Studio Gradle project (`MainActivity`, `AndroidManifest.xml`, Citadel config) for building signed `.apk` or `.aab` Play bundles.
+              Ready-to-compile Android Studio Gradle project (MainActivity, AndroidManifest.xml, Citadel config) for building signed .apk or .aab Play bundles.
             </p>
           </div>
 

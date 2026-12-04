@@ -667,7 +667,10 @@ export default function App() {
           Digit4: 'beckon',
           Digit5: 'warstance',
         };
-        engineRef.current?.triggerEmote(map[e.code]);
+        const emoteId = map[e.code];
+        if (emoteId) {
+          engineRef.current?.triggerEmote(emoteId);
+        }
       } else if (e.code === 'Escape') {
         setActiveNpcId(null);
         setActiveShopId(null);

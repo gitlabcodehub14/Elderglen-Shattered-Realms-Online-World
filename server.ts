@@ -175,8 +175,8 @@ async function startServer() {
     if (!fs.existsSync(htmlPath)) {
       return res.status(404).send('Launcher not found.');
     }
-    const protoHeader = String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
-    const hostHeader = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim();
+    const protoHeader = (String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0] ?? 'https').trim();
+    const hostHeader = (String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0] ?? '').trim();
     const resolvedOrigin = hostHeader
       ? `${protoHeader}://${hostHeader}`
       : 'https://ais-pre-w4uhqbi3lg7dszb7o4cec7-369890143885.us-east1.run.app';
@@ -303,7 +303,7 @@ async function startServer() {
       return res.status(404).json({ ok: false, error: 'DOCUMENT_MISSING' });
     }
     const content = fs.readFileSync(filePath, 'utf-8');
-    res.json({ ok: true, filename: docName, content });
+    return res.json({ ok: true, filename: docName, content });
   });
 
   // 18+ Age Verification & Legal Waiver Endpoint

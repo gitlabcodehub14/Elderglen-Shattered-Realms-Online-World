@@ -241,10 +241,9 @@ export async function generateNpcDialogue(
 
   // 1. Online World server-side Gemini endpoint when online mode is enabled & network is up
   if (player.settings.onlineMode !== false && typeof navigator !== 'undefined' && navigator.onLine) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 3800);
     try {
-      const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 3800);
-
       const res = await fetch('/api/ai/dialogue', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -266,7 +265,6 @@ export async function generateNpcDialogue(
         }),
         signal: controller.signal,
       });
-      window.clearTimeout(timeout);
 
       if (res.ok) {
         const data = (await res.json()) as { ok: boolean; reply?: string; engine?: string };
@@ -283,14 +281,16 @@ export async function generateNpcDialogue(
       }
     } catch {
       // Continue to local offline engines
+    } finally {
+      window.clearTimeout(timeout);
     }
   }
 
   // 2. Optional Local Ollama
   if (player.settings.engineMode === 'local-ollama' && player.settings.ollamaEndpoint) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 3200);
     try {
-      const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 3200);
       const sysPrompt = `You are ${npc.name} (${npc.role}, faction ${npc.faction}) in Elderglen: Shattered Realms —— Online World. Personality: ${npc.personality}. Speak concisely in 2-3 atmospheric sentences to ${player.avatar.name} (Level ${player.level}, wielding ${weapon?.name || 'blade'}).`;
       const prompt = userMessage?.trim()
         ? `Traveler asks: "${userMessage}". Respond in character.`
@@ -306,7 +306,6 @@ export async function generateNpcDialogue(
         }),
         signal: controller.signal,
       });
-      window.clearTimeout(timeout);
 
       if (res.ok) {
         const data = (await res.json()) as { response?: string };
@@ -323,6 +322,8 @@ export async function generateNpcDialogue(
       }
     } catch {
       // Fallback to built-in offline story weaver
+    } finally {
+      window.clearTimeout(timeout);
     }
   }
 

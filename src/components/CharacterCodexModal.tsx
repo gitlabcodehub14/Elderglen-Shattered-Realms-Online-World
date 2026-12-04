@@ -595,10 +595,10 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
                 <div>
                   <div className="text-sm font-semibold text-white flex items-center gap-2">
                     <Globe className="w-4 h-4 text-sky-400" />
-                    Play on Mobile &amp; PC (Android APKs, iOS IPA, Chrome)
+                    Play on Mobile &amp; PC (App Install, Studio Kits, Chrome)
                   </div>
                   <p className="text-xs text-slate-300 mt-1">
-                    Connect to this same online world from Android (PG-13 or 18+ APK), Apple iOS (.ipa), or PC Google Chrome.
+                    Install directly as a standalone app on Android, Apple iOS, or Desktop Chrome, or grab Android Studio and Xcode build kits.
                   </p>
                 </div>
                 <button
@@ -821,7 +821,7 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
                   <span className="text-[10px] text-amber-400 font-mono">v{VERSION_NAME} (Build {VERSION_CODE})</span>
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Download standalone packages for Android (PG-13 or 18+ APK), Apple iOS (.ipa), or Google Chrome PC launcher (.html).
+                  Install Elderglen directly on mobile or desktop, or download Android Studio (PG-13 / 18+), Xcode iOS, and Chrome launcher kits.
                 </p>
                 <button
                   type="button"
