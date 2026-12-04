@@ -5,6 +5,13 @@ import { DialogueModal } from './components/DialogueModal';
 import { GameHUD } from './components/GameHUD';
 import { ShopModal } from './components/ShopModal';
 import { TitleScreen } from './components/TitleScreen';
+import { WebsiteNavbar, type WebsiteTab } from './components/website/WebsiteNavbar';
+import { HomePage } from './components/website/HomePage';
+import { DownloadsPage } from './components/website/DownloadsPage';
+import { BiomesPage } from './components/website/BiomesPage';
+import { RealmsPage } from './components/website/RealmsPage';
+import { WebsiteFooter } from './components/website/WebsiteFooter';
+import { BrowserSwipeCautionModal } from './components/BrowserSwipeCautionModal';
 import {
   ITEM_BY_ID,
   NPCS,
@@ -111,6 +118,70 @@ export default function App() {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [pingMs, setPingMs] = useState<number | null>(null);
   const onlinePluginRef = useRef<OnlineWorldPlugin | null>(null);
+
+  // Portal Website & Play Mode State
+  const [appMode, setAppMode] = useState<'website' | 'game'>(() => {
+    const hash = typeof window !== 'undefined' ? window.location.hash.toLowerCase() : '';
+    const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    if (hash === '#play' || params?.get('play') === 'true') {
+      return 'game';
+    }
+    return 'website';
+  });
+
+  const [websiteTab, setWebsiteTab] = useState<WebsiteTab>(() => {
+    const hash = typeof window !== 'undefined' ? window.location.hash.toLowerCase() : '';
+    if (hash === '#downloads') return 'downloads';
+    if (hash === '#biomes') return 'biomes';
+    if (hash === '#realms') return 'realms';
+    return 'home';
+  });
+
+  const [showCautionModal, setShowCautionModal] = useState<boolean>(() => {
+    const hash = typeof window !== 'undefined' ? window.location.hash.toLowerCase() : '';
+    const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    return hash === '#play' || params?.get('play') === 'true';
+  });
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#play') {
+        setAppMode('game');
+        setShowCautionModal(true);
+      } else if (hash === '#downloads') {
+        setAppMode('website');
+        setWebsiteTab('downloads');
+      } else if (hash === '#biomes') {
+        setAppMode('website');
+        setWebsiteTab('biomes');
+      } else if (hash === '#realms') {
+        setAppMode('website');
+        setWebsiteTab('realms');
+      } else if (hash === '#home' || hash === '' || hash === '#overview') {
+        setAppMode('website');
+        setWebsiteTab('home');
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  const handlePlayNow = useCallback((specificRoom?: string) => {
+    if (specificRoom) {
+      setRoomId(specificRoom);
+      onlinePluginRef.current?.setRoom(specificRoom);
+    }
+    setAppMode('game');
+    setShowCautionModal(true);
+    window.location.hash = 'play';
+  }, []);
+
+  const handleExitToWebsite = useCallback((targetTab: WebsiteTab = 'home') => {
+    setAppMode('website');
+    setWebsiteTab(targetTab);
+    window.location.hash = targetTab;
+  }, []);
 
   const pushNotice = useCallback((text: string, tone: 'info' | 'loot' | 'warn' | 'epic' = 'info') => {
     const id = `${Date.now()}-${Math.random()}`;
@@ -301,9 +372,13 @@ export default function App() {
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) return;
+    if (appMode === 'website') {
+      engine.setPaused(true);
+      return;
+    }
     engine.setTitlePanorama(phase === 'title');
     engine.setPaused(Boolean(activeNpcId || activeShopId || codexTab));
-  }, [phase, activeNpcId, activeShopId, codexTab]);
+  }, [appMode, phase, activeNpcId, activeShopId, codexTab]);
 
   useEffect(() => {
     if (phase !== 'playing') return;
@@ -574,31 +649,91 @@ export default function App() {
   const activeShop = activeShopId ? SHOP_BY_ID[activeShopId] || null : null;
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#0b111a]">
-      <div ref={canvasMountRef} className="fixed inset-0 w-full h-full" />
+    <>
+      {/* Official Game Portal Website */}
+      {appMode === 'website' && (
+        <div className="min-h-screen bg-[#0b111a] text-slate-100 flex flex-col font-sans selection:bg-amber-500 selection:text-slate-950">
+          <WebsiteNavbar
+            activeTab={websiteTab}
+            onSelectTab={(tab) => {
+              setWebsiteTab(tab);
+              window.location.hash = tab;
+            }}
+            onPlayNow={() => handlePlayNow()}
+          />
 
-      {phase === 'title' && (
-        <TitleScreen
-          hasSavedCharacter={Boolean(savedState)}
-          savedName={savedState?.avatar.name}
-          savedLevel={savedState?.level}
-          onContinue={() => {
-            audioSynth.unlock();
-            setPhase('playing');
-          }}
-          onCreateNew={() => {
-            audioSynth.unlock();
-            setPhase('avatar');
-          }}
-          onImportSave={(imported) => {
-            setPlayer(imported);
-            saveLocalPlayerState(imported);
-            engineRef.current?.teleportToZone(imported.currentZone || 'sunhaven');
-            setPhase('playing');
-            pushNotice(`Imported ${imported.avatar.name} into Elderglen: Shattered Realms —— Online World`, 'epic');
-          }}
-        />
+          <main className="flex-1">
+            {websiteTab === 'home' && (
+              <HomePage
+                onPlayNow={() => handlePlayNow()}
+                onSelectTab={(tab) => {
+                  setWebsiteTab(tab);
+                  window.location.hash = tab;
+                }}
+              />
+            )}
+            {websiteTab === 'downloads' && (
+              <DownloadsPage onPlayNow={() => handlePlayNow()} />
+            )}
+            {websiteTab === 'biomes' && (
+              <BiomesPage onPlayNow={() => handlePlayNow()} />
+            )}
+            {websiteTab === 'realms' && (
+              <RealmsPage onPlayInRoom={(room) => handlePlayNow(room)} />
+            )}
+          </main>
+
+          <WebsiteFooter
+            onSelectTab={(tab) => {
+              setWebsiteTab(tab);
+              window.location.hash = tab;
+            }}
+            onPlayNow={() => handlePlayNow()}
+          />
+        </div>
       )}
+
+      {/* Interactive 3D & 2.5D Play Now Game Mode */}
+      <div
+        className={
+          appMode === 'game'
+            ? 'relative w-screen h-screen overflow-hidden bg-[#0b111a] overscroll-contain select-none'
+            : 'hidden'
+        }
+      >
+        <div ref={canvasMountRef} className="fixed inset-0 w-full h-full" />
+
+        {/* Browser Top Swipe Caution Popup Modal */}
+        {showCautionModal && (
+          <BrowserSwipeCautionModal
+            onDismiss={() => setShowCautionModal(false)}
+            onExitToWebsite={() => handleExitToWebsite('downloads')}
+          />
+        )}
+
+        {phase === 'title' && (
+          <TitleScreen
+            hasSavedCharacter={Boolean(savedState)}
+            savedName={savedState?.avatar.name}
+            savedLevel={savedState?.level}
+            onContinue={() => {
+              audioSynth.unlock();
+              setPhase('playing');
+            }}
+            onCreateNew={() => {
+              audioSynth.unlock();
+              setPhase('avatar');
+            }}
+            onImportSave={(imported) => {
+              setPlayer(imported);
+              saveLocalPlayerState(imported);
+              engineRef.current?.teleportToZone(imported.currentZone || 'sunhaven');
+              setPhase('playing');
+              pushNotice(`Imported ${imported.avatar.name} into Elderglen: Shattered Realms —— Online World`, 'epic');
+            }}
+            onExitToWebsite={() => handleExitToWebsite('home')}
+          />
+        )}
 
       {phase === 'avatar' && (
         <AvatarStudio
@@ -658,6 +793,7 @@ export default function App() {
             }
           }}
           onTeleportZone={(z: ZoneId) => engineRef.current?.teleportToZone(z)}
+          onExitToWebsite={() => handleExitToWebsite('home')}
         />
       )}
 
@@ -736,6 +872,7 @@ export default function App() {
           onClose={() => setCodexTab(null)}
         />
       )}
-    </div>
+      </div>
+    </>
   );
 }

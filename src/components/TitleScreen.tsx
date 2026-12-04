@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Upload, Compass, ShieldCheck, Sparkles, Globe, Download } from 'lucide-react';
+import { Upload, Compass, ShieldCheck, Sparkles, Globe, Download, Home } from 'lucide-react';
 import { importCharacterEnvelope } from '../engine/cryptoSave';
 import type { PlayerState } from '../types/game';
 import { PWAInstallButton } from './PWAInstallBanner';
@@ -12,6 +12,7 @@ interface TitleScreenProps {
   onContinue: () => void;
   onCreateNew: () => void;
   onImportSave: (state: PlayerState) => void;
+  onExitToWebsite?: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -21,6 +22,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onContinue,
   onCreateNew,
   onImportSave,
+  onExitToWebsite,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [importError, setImportError] = useState('');
@@ -73,6 +75,16 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <span>Live &amp; Offline Narrative</span>
         </div>
         <div className="flex items-center gap-2">
+          {onExitToWebsite && (
+            <button
+              type="button"
+              onClick={onExitToWebsite}
+              className="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Home className="w-3.5 h-3.5 text-amber-400" />
+              <span>Portal Website</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowDownloads(true)}

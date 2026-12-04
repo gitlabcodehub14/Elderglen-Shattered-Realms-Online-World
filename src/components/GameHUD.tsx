@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   Backpack,
   Globe,
+  Home,
   MessageSquare,
   Send,
   Sparkles,
@@ -38,6 +39,7 @@ interface GameHUDProps {
   onToggleMute: () => void;
   onSendChat: (text: string) => void;
   onTeleportZone: (zone: ZoneId) => void;
+  onExitToWebsite?: () => void;
 }
 
 export const GameHUD: React.FC<GameHUDProps> = ({
@@ -59,6 +61,8 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   onUseConsumable,
   onToggleMute,
   onSendChat,
+  onTeleportZone,
+  onExitToWebsite,
 }) => {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState('');
@@ -218,6 +222,18 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 <Volume2 className="w-4 h-4 text-sky-400" />
               )}
             </button>
+
+            {onExitToWebsite && (
+              <button
+                type="button"
+                onClick={onExitToWebsite}
+                className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-amber-300 cursor-pointer"
+                title="Return to Game Portal Website"
+                aria-label="Exit to Portal Website"
+              >
+                <Home className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
           {/* Mini Radar */}

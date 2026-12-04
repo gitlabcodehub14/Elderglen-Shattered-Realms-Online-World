@@ -188,6 +188,78 @@ async function startServer() {
     });
   });
 
+  // 18+ Age Verification & Legal Waiver Endpoint
+  app.post('/api/verify-age-18plus', (req, res) => {
+    try {
+      const { birthDate, certifiedAge, waivedLegal } = req.body || {};
+
+      if (!certifiedAge || !waivedLegal) {
+        return res.status(400).json({
+          ok: false,
+          error: 'You must certify your age and agree to waive all legal proceedings to access the 18+ edition.',
+        });
+      }
+
+      if (!birthDate) {
+        return res.status(400).json({
+          ok: false,
+          error: 'Valid date of birth is required for age verification.',
+        });
+      }
+
+      const birth = new Date(birthDate);
+      if (isNaN(birth.getTime())) {
+        return res.status(400).json({
+          ok: false,
+          error: 'Invalid date of birth provided.',
+        });
+      }
+
+      const now = new Date('2026-12-03');
+      let age = now.getFullYear() - birth.getFullYear();
+      const monthDiff = now.getMonth() - birth.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < birth.getDate())) {
+        age--;
+      }
+
+      if (age < 18) {
+        return res.status(403).json({
+          ok: false,
+          error: `Age verification failed. You must be at least 18 years old (calculated age: ${age}).`,
+        });
+      }
+
+      return res.json({
+        ok: true,
+        verified: true,
+        age,
+        timestamp: Date.now(),
+        message: 'Age verified and legal waiver recorded. Proceed to download.',
+      });
+    } catch {
+      return res.status(500).json({ ok: false, error: 'Verification processing failure.' });
+    }
+  });
+
+  // Protected 18+ APK Download Endpoint
+  app.get('/api/download/18plus-apk', (req, res) => {
+    const verified = req.query.verified === 'true';
+    if (!verified) {
+      return res.status(403).json({
+        ok: false,
+        error: 'AGE_VERIFICATION_REQUIRED',
+        message: 'Direct download forbidden. You must complete the age verification and legal waiver dialog first.',
+      });
+    }
+
+    const apkPath = path.resolve(__dirname, 'public/downloads/elderglen-shattered-realms-online-world-18plus.apk');
+    if (!fs.existsSync(apkPath)) {
+      return res.status(404).json({ ok: false, error: 'FILE_NOT_FOUND' });
+    }
+
+    res.download(apkPath, 'elderglen-shattered-realms-online-world-18plus.apk');
+  });
+
   app.get('/api/rooms', (_req, res) => {
     const summary = Array.from(rooms.values()).map((r) => ({
       id: r.id,

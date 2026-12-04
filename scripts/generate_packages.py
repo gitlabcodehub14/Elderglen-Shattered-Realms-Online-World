@@ -306,7 +306,7 @@ def build_chrome_web_launcher(app_name, version_name, version_code):
     <div class="features">
       <div class="feature-item">
         <strong>Cross-Platform</strong>
-        <span>Realms link PC & Mobile</span>
+        <span>Realms link PC &amp; Mobile</span>
       </div>
       <div class="feature-item">
         <strong>Hardware WebGL</strong>
@@ -318,6 +318,10 @@ def build_chrome_web_launcher(app_name, version_name, version_code):
       </div>
     </div>
 
+    <div style="margin-top:20px; padding:12px 16px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:10px; font-size:12px; color:#fde68a; line-height:1.5; text-align:left;">
+      <strong>⚠️ Caution for Browser Play:</strong> Swiping down from the very top of your viewable screen area will cause the page to be refreshed and the session will restart. Use Fullscreen mode or avoid top-edge downward swipes during combat.
+    </div>
+
     <div class="footer-meta">
       Package ID: com.elderglen.shatteredrealms · Build v{version_name} #{version_code} · 100% Custom Engine
     </div>
@@ -325,8 +329,8 @@ def build_chrome_web_launcher(app_name, version_name, version_code):
 
   <script>
     function launchGame() {{
-      const targetUrl = window.location.origin ? window.location.origin : '/';
-      window.location.href = targetUrl;
+      const origin = window.location.origin ? window.location.origin : '';
+      window.location.href = origin + '/#play';
     }}
 
     function installDesktopPWA() {{

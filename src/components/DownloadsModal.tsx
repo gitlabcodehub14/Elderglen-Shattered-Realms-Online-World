@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Download, Smartphone, Apple, Monitor, X, ShieldAlert, CheckCircle2 } from 'lucide-react';
 import { APP_NAME, VERSION_NAME, VERSION_CODE } from '../version';
+import { AgeVerificationModal } from './AgeVerificationModal';
 
 interface DownloadsModalProps {
   onClose: () => void;
@@ -66,6 +67,8 @@ const DOWNLOAD_ITEMS: DownloadItem[] = [
 ];
 
 export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
+  const [showAgeModal, setShowAgeModal] = useState(false);
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 pointer-events-auto backdrop-blur-sm animate-fade-in">
       <div className="w-full max-w-3xl max-h-[90vh] rounded-2xl bg-[#0b111a] border border-slate-700 shadow-2xl flex flex-col overflow-hidden">
@@ -140,14 +143,25 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
                     <div className="text-[11px] text-slate-500 font-mono mb-2 truncate">
                       {item.filename}
                     </div>
-                    <a
-                      href={item.url}
-                      download={item.filename}
-                      className="w-full min-h-[42px] px-4 py-2.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg cursor-pointer"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      Download {item.ratingBadge}
-                    </a>
+                    {item.id === 'apk-18plus' ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowAgeModal(true)}
+                        className="w-full min-h-[42px] px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 hover:text-rose-200 border border-rose-500/40 font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Download {item.ratingBadge} (18+ Verification)
+                      </button>
+                    ) : (
+                      <a
+                        href={item.url}
+                        download={item.filename}
+                        className="w-full min-h-[42px] px-4 py-2.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Download {item.ratingBadge}
+                      </a>
+                    )}
                   </div>
                 </div>
               );
@@ -169,6 +183,9 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
             <p>
               • <strong>PC Chrome (.html):</strong> Download and double-click to launch in Google Chrome. You can also click the Chrome address-bar Install icon to install as a standalone desktop app.
             </p>
+            <p className="text-amber-300/90 bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20">
+              ⚠️ <strong>Browser Play Caution:</strong> While playing in a web browser, swiping down from the very top of your viewable screen area triggers page reload. Play in Fullscreen mode or avoid downward top-edge gestures.
+            </p>
           </div>
         </div>
 
@@ -184,6 +201,20 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
           </button>
         </div>
       </div>
+
+      {showAgeModal && (
+        <AgeVerificationModal
+          onClose={() => setShowAgeModal(false)}
+          onSelectPg13Instead={() => {
+            const link = document.createElement('a');
+            link.href = '/downloads/elderglen-shattered-realms-online-world-pg13.apk';
+            link.download = 'elderglen-shattered-realms-online-world-pg13.apk';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }}
+        />
+      )}
     </div>
   );
 };
