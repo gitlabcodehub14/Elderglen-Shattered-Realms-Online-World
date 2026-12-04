@@ -770,6 +770,8 @@ export function createStarterPlayerState(avatar: AvatarConfig): PlayerState {
     quests: [],
     companions: [starterKin],
     activeCompanionUid: starterKin.uid,
+    guild: null,
+    pendingGuildInvites: [],
     story: {
       sagaChapter: 1,
       totalQuestsCompleted: 0,

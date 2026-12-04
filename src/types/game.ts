@@ -285,6 +285,70 @@ export interface CompanionKinState {
   capturedAt: number;
 }
 
+export type GuildRole = 'Leader' | 'Officer' | 'Member';
+
+export interface GuildMember {
+  id: string;
+  name: string;
+  role: GuildRole;
+  level: number;
+  joinedAt: number;
+  online?: boolean;
+}
+
+export interface GuildInvite {
+  id: string;
+  guildId: string;
+  guildName: string;
+  guildTag: string;
+  invitedById: string;
+  invitedByName: string;
+  targetPlayerId: string;
+  targetPlayerName: string;
+  createdAt: number;
+}
+
+export interface GuildVaultItem {
+  itemId: string;
+  quantity: number;
+}
+
+export type GuildLogAction =
+  | 'created'
+  | 'invited'
+  | 'joined'
+  | 'left'
+  | 'promoted'
+  | 'demoted'
+  | 'kicked'
+  | 'stored'
+  | 'withdrawn';
+
+export interface GuildLogEntry {
+  id: string;
+  action: GuildLogAction;
+  actorId: string;
+  actorName: string;
+  targetName?: string;
+  itemId?: string;
+  itemName?: string;
+  quantity?: number;
+  detail: string;
+  timestamp: number;
+}
+
+export interface GuildState {
+  id: string;
+  name: string;
+  tag: string;
+  description: string;
+  createdAt: number;
+  leaderId: string;
+  members: GuildMember[];
+  vault: GuildVaultItem[];
+  logs: GuildLogEntry[];
+}
+
 export interface PlayerState {
   id: string;
   avatar: AvatarConfig;
@@ -307,6 +371,8 @@ export interface PlayerState {
   quests: QuestDef[];
   companions: CompanionKinState[];
   activeCompanionUid: string | null;
+  guild?: GuildState | null;
+  pendingGuildInvites?: GuildInvite[];
   story: StoryMemoryState;
   settings: LocalAiSettings;
   lastSavedAt: number;

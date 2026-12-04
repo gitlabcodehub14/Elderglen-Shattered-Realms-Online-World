@@ -7,7 +7,6 @@ export type LegalDocKey =
   | 'TERMS_OF_SERVICE.md'
   | 'DATA_RETENTION_AND_DELETION_POLICY.md'
   | 'APPLE_APP_STORE_AND_CHROME_COMPLIANCE.md'
-  | 'GOOGLE_PLAY_COMPLIANCE_CHECKLIST.md'
   | 'COPYRIGHT_AND_TRADEMARKS.md'
   | 'THIRD_PARTY_LICENSES.md'
   | 'LEGAL_AND_INSURANCE_GUIDE.md'
@@ -23,7 +22,6 @@ const LEGAL_DOC_LIST: Array<{ id: LegalDocKey; label: string }> = [
   { id: 'TERMS_OF_SERVICE.md', label: 'Terms & EULA' },
   { id: 'DATA_RETENTION_AND_DELETION_POLICY.md', label: 'Data Deletion' },
   { id: 'COPYRIGHT_AND_TRADEMARKS.md', label: 'Copyright & IP' },
-  { id: 'GOOGLE_PLAY_COMPLIANCE_CHECKLIST.md', label: 'Android Compliance' },
   { id: 'APPLE_APP_STORE_AND_CHROME_COMPLIANCE.md', label: 'Apple & Chrome' },
   { id: 'THIRD_PARTY_LICENSES.md', label: 'Open Source' },
   { id: 'LICENSE', label: 'Proprietary License' },

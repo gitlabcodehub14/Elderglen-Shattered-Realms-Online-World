@@ -13,6 +13,7 @@ import { BiomesPage } from './components/website/BiomesPage';
 import { RealmsPage } from './components/website/RealmsPage';
 import { WebsiteFooter } from './components/website/WebsiteFooter';
 import { BrowserSwipeCautionModal } from './components/BrowserSwipeCautionModal';
+import { OfflineIndicator } from './components/PWAInstallBanner';
 import {
   ITEM_BY_ID,
   NPCS,
@@ -35,6 +36,14 @@ import {
   createCompanionFromMonster,
   grantCompanionBondXp,
 } from './engine/companionSystem';
+import {
+  createGuildInvite,
+  createGuildRecord,
+  removeGuildMember,
+  storeItemInGuildVault,
+  updateGuildMemberRole,
+  withdrawItemFromGuildVault,
+} from './engine/guildSystem';
 import { getSkillBonusSummary } from './engine/localStoryWeaver';
 import { WorldEngine } from './engine/WorldEngine';
 import { OnlineWorldPlugin } from './plugins/onlineWorld/onlineWorldPlugin';
@@ -43,6 +52,9 @@ import type {
   ChatMessage,
   CompanionKinState,
   EmoteId,
+  GuildInvite,
+  GuildRole,
+  GuildState,
   LocalAiSettings,
   MonsterTemplate,
   MultiplayerPeer,
@@ -565,6 +577,51 @@ export default function App() {
       onPingUpdate: (latency) => {
         setPingMs(latency);
       },
+      onGuildUpdated: (guild: GuildState | null) => {
+        setPlayer((prev) => {
+          const updated: PlayerState = { ...prev, guild };
+          saveLocalPlayerState(updated);
+          return updated;
+        });
+      },
+      onGuildInviteReceived: (invite: GuildInvite) => {
+        setPlayer((prev) => {
+          const existing = prev.pendingGuildInvites || [];
+          if (existing.some((i) => i.id === invite.id || i.guildId === invite.guildId)) {
+            return prev;
+          }
+          const updated: PlayerState = {
+            ...prev,
+            pendingGuildInvites: [invite, ...existing],
+          };
+          saveLocalPlayerState(updated);
+          return updated;
+        });
+        pushNotice(`Guild Invite from [${invite.guildTag}] ${invite.guildName}!`, 'epic');
+      },
+      onGuildError: (errMsg: string) => {
+        pushNotice(errMsg, 'warn');
+      },
+      onGuildVaultAck: ({ action, itemId, itemName, quantity }) => {
+        setPlayer((prev) => {
+          let inventory = prev.inventory;
+          if (action === 'stored') {
+            inventory = prev.inventory
+              .map((i) => (i.itemId === itemId ? { ...i, quantity: i.quantity - quantity } : i))
+              .filter((i) => i.quantity > 0);
+          } else {
+            inventory = addItemToInventory(prev.inventory, itemId, quantity);
+          }
+          const updated: PlayerState = { ...prev, inventory };
+          saveLocalPlayerState(updated);
+          return updated;
+        });
+        audioSynth.playGather();
+        pushNotice(
+          `${action === 'stored' ? 'Stored' : 'Withdrew'} ${quantity}× ${itemName} ${action === 'stored' ? 'into' : 'from'} Guild Vault.`,
+          'loot'
+        );
+      },
     });
 
     onlinePluginRef.current = plugin;
@@ -574,7 +631,7 @@ export default function App() {
       plugin.dispose();
       onlinePluginRef.current = null;
     };
-  }, [phase, roomId, isOnlineEnabled]);
+  }, [phase, roomId, isOnlineEnabled, addItemToInventory, pushNotice]);
 
   const handleInteract = useCallback(() => {
     const npcId = engineRef.current?.triggerInteract();
@@ -1094,10 +1151,166 @@ export default function App() {
             setCodexTab(null);
             setPhase('avatar');
           }}
+          onCreateGuild={(name, tag, description) => {
+            if (isOnlineConnected && onlinePluginRef.current) {
+              onlinePluginRef.current.createGuild(name, tag, description);
+              return;
+            }
+            const res = createGuildRecord({
+              name,
+              tag,
+              description,
+              leaderId: player.id,
+              leaderName: player.avatar.name,
+              leaderLevel: player.level,
+            });
+            if (!res.ok) {
+              pushNotice(res.error, 'warn');
+              return;
+            }
+            setPlayer((prev) => {
+              const updated: PlayerState = { ...prev, guild: res.guild };
+              saveLocalPlayerState(updated);
+              return updated;
+            });
+            pushNotice(`Founded guild [${res.guild.tag}] ${res.guild.name}!`, 'epic');
+          }}
+          onInviteGuildPlayer={(targetId, targetName) => {
+            if (isOnlineConnected && onlinePluginRef.current) {
+              onlinePluginRef.current.inviteToGuild(targetId, targetName);
+              pushNotice(`Sent guild invite to ${targetName}.`, 'info');
+              return;
+            }
+            if (!player.guild) return;
+            const res = createGuildInvite(player.guild, player.id, targetId, targetName);
+            if (!res.ok) {
+              pushNotice(res.error, 'warn');
+              return;
+            }
+            setPlayer((prev) => {
+              const updated: PlayerState = { ...prev, guild: res.guild };
+              saveLocalPlayerState(updated);
+              return updated;
+            });
+            pushNotice(`Recorded guild invite for ${targetName}.`, 'info');
+          }}
+          onRespondGuildInvite={(inviteId, accept) => {
+            setPlayer((prev) => {
+              const updated: PlayerState = {
+                ...prev,
+                pendingGuildInvites: (prev.pendingGuildInvites || []).filter((i) => i.id !== inviteId),
+              };
+              saveLocalPlayerState(updated);
+              return updated;
+            });
+            if (isOnlineConnected && onlinePluginRef.current) {
+              onlinePluginRef.current.respondGuildInvite(inviteId, accept);
+            }
+          }}
+          onSetGuildRole={(targetId, role: GuildRole) => {
+            if (isOnlineConnected && onlinePluginRef.current) {
+              onlinePluginRef.current.setGuildMemberRole(targetId, role);
+              return;
+            }
+            if (!player.guild) return;
+            const res = updateGuildMemberRole(player.guild, player.id, targetId, role);
+            if (!res.ok) {
+              pushNotice(res.error, 'warn');
+              return;
+            }
+            setPlayer((prev) => {
+              const updated: PlayerState = { ...prev, guild: res.guild };
+              saveLocalPlayerState(updated);
+              return updated;
+            });
+          }}
+          onKickGuildMember={(targetId) => {
+            if (isOnlineConnected && onlinePluginRef.current) {
+              onlinePluginRef.current.kickGuildMember(targetId);
+              return;
+            }
+            if (!player.guild) return;
+            const res = removeGuildMember(player.guild, player.id, targetId);
+            if (!res.ok) {
+              pushNotice(res.error, 'warn');
+              return;
+            }
+            setPlayer((prev) => {
+              const updated: PlayerState = { ...prev, guild: res.guild };
+              saveLocalPlayerState(updated);
+              return updated;
+            });
+          }}
+          onLeaveGuild={() => {
+            if (isOnlineConnected && onlinePluginRef.current) {
+              onlinePluginRef.current.leaveGuild();
+              return;
+            }
+            if (!player.guild) return;
+            const res = removeGuildMember(player.guild, player.id, player.id);
+            if (!res.ok) {
+              pushNotice(res.error, 'warn');
+              return;
+            }
+            setPlayer((prev) => {
+              const updated: PlayerState = { ...prev, guild: null };
+              saveLocalPlayerState(updated);
+              return updated;
+            });
+            pushNotice('Left guild.', 'info');
+          }}
+          onStoreGuildItem={(itemId, itemName, quantity) => {
+            const owned = player.inventory.find((i) => i.itemId === itemId)?.quantity || 0;
+            if (owned < quantity) {
+              pushNotice(`Not enough ${itemName} in your pack.`, 'warn');
+              return;
+            }
+            if (isOnlineConnected && onlinePluginRef.current) {
+              onlinePluginRef.current.depositToGuildVault(itemId, itemName, quantity);
+              return;
+            }
+            if (!player.guild) return;
+            const res = storeItemInGuildVault(player.guild, player.id, itemId, itemName, quantity);
+            if (!res.ok) {
+              pushNotice(res.error, 'warn');
+              return;
+            }
+            setPlayer((prev) => {
+              const inventory = prev.inventory
+                .map((i) => (i.itemId === itemId ? { ...i, quantity: i.quantity - quantity } : i))
+                .filter((i) => i.quantity > 0);
+              const updated: PlayerState = { ...prev, inventory, guild: res.guild };
+              saveLocalPlayerState(updated);
+              return updated;
+            });
+            audioSynth.playGather();
+            pushNotice(`Stored ${quantity}× ${itemName} into Guild Vault.`, 'loot');
+          }}
+          onWithdrawGuildItem={(itemId, itemName, quantity) => {
+            if (isOnlineConnected && onlinePluginRef.current) {
+              onlinePluginRef.current.withdrawFromGuildVault(itemId, itemName, quantity);
+              return;
+            }
+            if (!player.guild) return;
+            const res = withdrawItemFromGuildVault(player.guild, player.id, itemId, itemName, quantity);
+            if (!res.ok) {
+              pushNotice(res.error, 'warn');
+              return;
+            }
+            setPlayer((prev) => {
+              const inventory = addItemToInventory(prev.inventory, itemId, res.withdrawnQty);
+              const updated: PlayerState = { ...prev, inventory, guild: res.guild };
+              saveLocalPlayerState(updated);
+              return updated;
+            });
+            audioSynth.playGather();
+            pushNotice(`Withdrew ${res.withdrawnQty}× ${itemName} from Guild Vault.`, 'loot');
+          }}
           onClose={() => setCodexTab(null)}
         />
       )}
       </div>
+      <OfflineIndicator />
     </>
   );
 }

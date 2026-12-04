@@ -12,6 +12,7 @@ import {
   Sparkles,
   Upload,
   UserCheck,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -25,6 +26,9 @@ import { exportCharacterEnvelope, importCharacterEnvelope } from '../engine/cryp
 import { bondXpForNextLevel } from '../engine/companionSystem';
 import { getSkillBonusSummary } from '../engine/localStoryWeaver';
 import type {
+  GuildInvite,
+  GuildRole,
+  GuildState,
   LocalAiSettings,
   MultiplayerPeer,
   PlayerState,
@@ -32,6 +36,7 @@ import type {
 } from '../types/game';
 import { RealmBrowser } from './RealmBrowser';
 import { DownloadsModal } from './DownloadsModal';
+import { GuildPanel } from './GuildPanel';
 import { VERSION_NAME, VERSION_CODE } from '../version';
 
 interface CharacterCodexModalProps {
@@ -50,12 +55,21 @@ interface CharacterCodexModalProps {
   onChangeRoom: (newRoomId: string) => void;
   onTeleportZone: (zoneId: ZoneId) => void;
   onEditAvatar: () => void;
+  onCreateGuild: (name: string, tag: string, description: string) => void;
+  onInviteGuildPlayer: (targetId: string, targetName: string) => void;
+  onRespondGuildInvite: (inviteId: string, accept: boolean) => void;
+  onSetGuildRole: (targetId: string, role: GuildRole) => void;
+  onKickGuildMember: (targetId: string) => void;
+  onLeaveGuild: () => void;
+  onStoreGuildItem: (itemId: string, itemName: string, quantity: number) => void;
+  onWithdrawGuildItem: (itemId: string, itemName: string, quantity: number) => void;
   onClose: () => void;
 }
 
 const TABS = [
   { id: 'inventory', label: 'Pack & Gear', icon: Backpack },
   { id: 'kin', label: 'Spirit-Kin Sanctuary', icon: HeartHandshake },
+  { id: 'guild', label: 'Guild & Clan', icon: Users },
   { id: 'skills', label: 'Skills', icon: Sparkles },
   { id: 'craft', label: 'Craft Web', icon: Hammer },
   { id: 'quests', label: 'Quests & Lore', icon: BookOpen },
@@ -80,6 +94,14 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
   onChangeRoom,
   onTeleportZone,
   onEditAvatar,
+  onCreateGuild,
+  onInviteGuildPlayer,
+  onRespondGuildInvite,
+  onSetGuildRole,
+  onKickGuildMember,
+  onLeaveGuild,
+  onStoreGuildItem,
+  onWithdrawGuildItem,
   onClose,
 }) => {
   const [tab, setTab] = useState(initialTab || 'inventory');
@@ -520,6 +542,24 @@ export const CharacterCodexModal: React.FC<CharacterCodexModalProps> = ({
                 </div>
               </div>
             </div>
+          )}
+
+          {tab === 'guild' && (
+            <GuildPanel
+              player={player}
+              guild={(player.guild as GuildState | null) ?? null}
+              pendingInvites={(player.pendingGuildInvites as GuildInvite[]) ?? []}
+              peers={peers}
+              isOnlineConnected={isOnlineConnected}
+              onCreateGuild={onCreateGuild}
+              onInvitePlayer={onInviteGuildPlayer}
+              onRespondInvite={onRespondGuildInvite}
+              onSetMemberRole={onSetGuildRole}
+              onKickMember={onKickGuildMember}
+              onLeaveGuild={onLeaveGuild}
+              onStoreItem={onStoreGuildItem}
+              onWithdrawItem={onWithdrawGuildItem}
+            />
           )}
 
           {tab === 'realms' && (

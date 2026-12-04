@@ -76,11 +76,45 @@
   100% { transform: translateX(0); }
 }
 
-@keyframes emoteHop {
-  0% { transform: translateY(0); }
-  40% { transform: translateY(-14px); }
-  75% { transform: translateY(2px); }
-  100% { transform: translateY(0); }
+@keyframes emoteMeditateFloat {
+  0%, 100% { transform: translateY(-6px); }
+  50% { transform: translateY(-16px); }
+}
+
+@keyframes emoteCheerBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(-14px) scale(1.03); }
+  50% { transform: translateY(-2px) scale(1); }
+  75% { transform: translateY(-12px) scale(1.03); }
+}
+
+@keyframes emoteWaveArm {
+  0% { transform: rotate(-18deg); }
+  20% { transform: rotate(-128deg); }
+  38% { transform: rotate(-88deg); }
+  56% { transform: rotate(-128deg); }
+  74% { transform: rotate(-88deg); }
+  100% { transform: rotate(-18deg); }
+}
+
+@keyframes emoteCheerArmLeft {
+  0%, 100% { transform: rotate(0deg); }
+  15%, 85% { transform: rotate(-145deg); }
+}
+
+@keyframes emoteCheerArmRight {
+  0%, 100% { transform: rotate(0deg); }
+  15%, 85% { transform: rotate(138deg); }
+}
+
+@keyframes emoteSaluteArm {
+  0%, 100% { transform: rotate(0deg); }
+  15%, 85% { transform: rotate(-112deg) translate(-4px, -6px); }
+}
+
+@keyframes emoteAuraPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.95); }
+  50% { opacity: 0.95; transform: scale(1.12); }
 }
 
 .animate-hit-splat {
@@ -95,8 +129,36 @@
   animation: recoilShake 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.animate-emote-hop {
-  animation: emoteHop 480ms cubic-bezier(0.16, 1, 0.3, 1);
+.animate-emote-cheer {
+  animation: emoteCheerBounce 1.5s ease-in-out infinite;
+}
+
+.animate-emote-meditate {
+  animation: emoteMeditateFloat 1.8s ease-in-out infinite;
+}
+
+.animate-emote-wave-arm {
+  transform-origin: 26px 46px;
+  animation: emoteWaveArm 1.6s ease-in-out;
+}
+
+.animate-emote-cheer-arm-l {
+  transform-origin: 26px 46px;
+  animation: emoteCheerArmLeft 1.6s ease-in-out;
+}
+
+.animate-emote-cheer-arm-r {
+  transform-origin: 54px 46px;
+  animation: emoteCheerArmRight 1.6s ease-in-out;
+}
+
+.animate-emote-salute-arm {
+  transform-origin: 54px 46px;
+  animation: emoteSaluteArm 1.6s ease-in-out;
+}
+
+.animate-emote-aura {
+  animation: emoteAuraPulse 1.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

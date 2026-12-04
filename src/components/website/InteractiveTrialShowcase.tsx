@@ -27,6 +27,7 @@ interface InteractiveTrialShowcaseProps {
 }
 
 type ShowcaseMode = 'combat' | 'dialogue';
+type PreviewEmoteType = 'wave' | 'cheer' | 'salute' | 'meditate' | null;
 
 interface FloatingHitSplat {
   id: string;
@@ -44,6 +45,13 @@ const QUICK_PROMPTS = [
   'What dangers stir beyond Sunhaven?',
   'Any crafting or gear advice?',
   'Tell me about the Shattered Realms.',
+];
+
+const EMOTE_OPTIONS: Array<{ id: Exclude<PreviewEmoteType, null>; label: string; caption: string }> = [
+  { id: 'wave', label: 'Wave', caption: 'Hail, Explorer!' },
+  { id: 'cheer', label: 'Cheer', caption: 'Victory Rally!' },
+  { id: 'salute', label: 'Salute', caption: 'Concord Honor!' },
+  { id: 'meditate', label: 'Meditate', caption: 'Focusing Aether...' },
 ];
 
 export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> = ({
@@ -70,15 +78,17 @@ export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> =
   const [monsterHp, setMonsterHp] = useState<number>(activeMonster.maxHp);
   const [comboStep, setComboStep] = useState<number>(0);
   const [hitSplats, setHitSplats] = useState<FloatingHitSplat[]>([]);
-  const [heroAnim, setHeroAnim] = useState<'idle' | 'lunge' | 'emote'>('idle');
+  const [heroLunging, setHeroLunging] = useState<boolean>(false);
   const [beastRecoil, setBeastRecoil] = useState<boolean>(false);
-  const [emoteText, setEmoteText] = useState<string | null>(null);
+  const [activeEmote, setActiveEmote] = useState<PreviewEmoteType>(null);
+  const [emoteCaption, setEmoteCaption] = useState<string | null>(null);
   const [tamedCompanion, setTamedCompanion] = useState<CompanionKinState | null>(null);
   const [combatFeedback, setCombatFeedback] = useState<string>(
     'Weaken the wild beast below 65% HP, then throw a Meridian Binding Prism.'
   );
 
   const splatCounter = useRef(0);
+  const emoteTimerRef = useRef<number | null>(null);
 
   const pushSplat = (label: string, amount: string, toneClass: string, xSpread = 0, ySpread = 0) => {
     splatCounter.current += 1;
@@ -98,10 +108,12 @@ export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> =
   };
 
   const triggerHeroLunge = () => {
-    setHeroAnim('lunge');
+    setActiveEmote(null);
+    setEmoteCaption(null);
+    setHeroLunging(true);
     setBeastRecoil(true);
     window.setTimeout(() => {
-      setHeroAnim('idle');
+      setHeroLunging(false);
       setBeastRecoil(false);
     }, 260);
   };
@@ -116,7 +128,8 @@ export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> =
     setComboStep(0);
     setHitSplats([]);
     setTamedCompanion(null);
-    setEmoteText(null);
+    setActiveEmote(null);
+    setEmoteCaption(null);
     setCombatFeedback(
       `Facing ${target.name} (Lv ${target.level}). Strike to weaken below 65% HP before binding.`
     );
@@ -228,15 +241,17 @@ export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> =
     );
   };
 
-  const handleTriggerEmote = (label: string) => {
-    setEmoteText(label);
-    setHeroAnim('emote');
-    window.setTimeout(() => {
-      setHeroAnim('idle');
-    }, 500);
-    window.setTimeout(() => {
-      setEmoteText((prev) => (prev === label ? null : prev));
-    }, 1800);
+  const handleTriggerEmote = (emote: (typeof EMOTE_OPTIONS)[number]) => {
+    if (emoteTimerRef.current) {
+      window.clearTimeout(emoteTimerRef.current);
+    }
+    setHeroLunging(false);
+    setActiveEmote(emote.id);
+    setEmoteCaption(emote.caption);
+    emoteTimerRef.current = window.setTimeout(() => {
+      setActiveEmote(null);
+      setEmoteCaption(null);
+    }, 1750);
   };
 
   // --- NPC Dual-Mode Dialogue Preview State ---
@@ -347,10 +362,10 @@ export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> =
         {/* Mode 1: Playable Combat & Binding Trial */}
         {mode === 'combat' && (
           <div className="p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-            {/* Left Stage: Interactive Arena */}
+            {/* Left Stage: Interactive High-Art Battle Clearing */}
             <div className="lg:col-span-7 flex flex-col justify-between rounded-xl bg-[#070a0f] border border-white/10 overflow-hidden">
               {/* Target Select Bar */}
-              <div className="px-4 py-3 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3 bg-slate-950/70">
+              <div className="px-4 py-3 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3 bg-slate-950/85">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {trialMonsters.map((m) => (
                     <button
@@ -377,55 +392,151 @@ export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> =
                 </button>
               </div>
 
-              {/* Arena Canvas */}
-              <div className="relative h-64 sm:h-72 px-6 py-5 flex items-end justify-between overflow-hidden bg-[radial-gradient(circle_at_50%_20%,rgba(56,189,248,0.12),transparent_60%),linear-gradient(180deg,#080d16_0%,#0c1322_65%,#070a0f_100%)]">
-                {/* Subtle Ground Meridian Rings */}
+              {/* Painterly Key Art Arena Stage */}
+              <div className="relative h-72 sm:h-80 px-5 sm:px-8 py-5 flex items-end justify-between overflow-hidden bg-slate-950">
+                <img
+                  src="/src/assets/images/frontier_trial_arena_1796407796785.jpg"
+                  alt="Meridian Woodland Battle Arena"
+                  className="absolute inset-0 w-full h-full object-cover opacity-80"
+                  referrerPolicy="no-referrer"
+                />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(90deg,rgba(148,163,184,0.06)_1px,transparent_1px),linear-gradient(180deg,rgba(148,163,184,0.06)_1px,transparent_1px)] bg-[size:36px_18px] opacity-60"
+                  className="absolute inset-0 bg-gradient-to-t from-[#070a0f] via-[#070a0f]/40 to-[#070a0f]/55"
                 />
 
-                {/* Left: Player + Spirit-Kin Companion */}
+                {/* Left: Articulated Player Rig + Emberkin Companion */}
                 <div
                   className={`relative z-10 flex items-end gap-3 mb-2 transition-transform ${
-                    heroAnim === 'lunge'
+                    heroLunging
                       ? 'animate-lunge-right'
-                      : heroAnim === 'emote'
-                        ? 'animate-emote-hop'
-                        : ''
+                      : activeEmote === 'cheer'
+                        ? 'animate-emote-cheer'
+                        : activeEmote === 'meditate'
+                          ? 'animate-emote-meditate'
+                          : ''
                   }`}
                 >
-                  {emoteText && (
-                    <div className="absolute -top-12 left-2 px-2.5 py-1 rounded-md bg-slate-900/95 border border-amber-400/50 text-[11px] font-semibold text-amber-300 whitespace-nowrap shadow-lg">
-                      {emoteText}
+                  {emoteCaption && (
+                    <div className="absolute -top-11 left-1 px-3 py-1 rounded-md bg-slate-950/95 border border-amber-400/60 text-[11px] font-bold text-amber-300 whitespace-nowrap shadow-xl">
+                      {emoteCaption}
                     </div>
                   )}
 
-                  {/* Adventurer Figure */}
-                  <svg width="78" height="106" viewBox="0 0 80 110" aria-label="Wayfarer Hero">
-                    <ellipse cx="40" cy="102" rx="22" ry="5" fill="rgba(0,0,0,0.45)" />
-                    <path d="M26 48 L54 48 L58 92 L22 92 Z" fill="#1e293b" />
-                    <rect x="28" y="42" width="24" height="36" rx="6" fill="#2563eb" />
-                    <path d="M28 48 L52 48" stroke="#f59e0b" strokeWidth="4" />
-                    <circle cx="40" cy="26" r="13" fill="#e2b494" />
-                    <path d="M27 24 Q40 8 53 24 Z" fill="#3b2417" />
-                    {/* Greatsword */}
-                    <rect x="55" y="18" width="6" height="54" rx="2" fill="#cbd5e1" transform="rotate(14 58 45)" />
-                    <rect x="49" y="64" width="16" height="5" rx="2" fill="#f59e0b" transform="rotate(14 58 66)" />
+                  {/* Articulated Shaded Adventurer SVG */}
+                  <svg
+                    width="96"
+                    height="122"
+                    viewBox="0 0 96 124"
+                    className="overflow-visible drop-shadow-[0_12px_14px_rgba(0,0,0,0.85)]"
+                    aria-label="Wayfarer Hero"
+                  >
+                    <defs>
+                      <linearGradient id="heroTunic" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#3b82f6" />
+                        <stop offset="100%" stopColor="#1e3a8a" />
+                      </linearGradient>
+                      <linearGradient id="bladeSteel" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#f8fafc" />
+                        <stop offset="50%" stopColor="#94a3b8" />
+                        <stop offset="100%" stopColor="#38bdf8" />
+                      </linearGradient>
+                    </defs>
+
+                    {/* Meditate Aura Ring */}
+                    {activeEmote === 'meditate' && (
+                      <ellipse
+                        cx="44"
+                        cy="112"
+                        rx="34"
+                        ry="10"
+                        fill="none"
+                        stroke="#38bdf8"
+                        strokeWidth="2.5"
+                        className="animate-emote-aura"
+                      />
+                    )}
+                    {/* Ground Shadow */}
+                    <ellipse cx="44" cy="114" rx="25" ry="6" fill="rgba(0,0,0,0.55)" />
+
+                    {/* Cloak & Boots */}
+                    <path d="M26 50 L62 50 L68 102 L20 102 Z" fill="#0f172a" />
+                    <rect x="30" y="88" width="11" height="22" rx="3" fill="#334155" />
+                    <rect x="47" y="88" width="11" height="22" rx="3" fill="#334155" />
+
+                    {/* Left Articulated Arm (Waves or Cheers) */}
+                    <g
+                      className={
+                        activeEmote === 'wave'
+                          ? 'animate-emote-wave-arm'
+                          : activeEmote === 'cheer'
+                            ? 'animate-emote-cheer-arm-l'
+                            : ''
+                      }
+                    >
+                      <rect x="19" y="45" width="11" height="30" rx="5" fill="#1d4ed8" />
+                      <circle cx="24" cy="76" r="5" fill="#e2b494" />
+                    </g>
+
+                    {/* Torso & Pauldrons */}
+                    <rect x="28" y="42" width="32" height="46" rx="8" fill="url(#heroTunic)" />
+                    <path d="M28 52 L60 52" stroke="#f59e0b" strokeWidth="4" />
+                    <ellipse cx="28" cy="46" rx="8" ry="6" fill="#f59e0b" />
+                    <ellipse cx="60" cy="46" rx="8" ry="6" fill="#f59e0b" />
+
+                    {/* Head & Hair Crest */}
+                    <circle cx="44" cy="27" r="14" fill="#e2b494" />
+                    <path d="M30 24 Q44 6 58 24 L56 17 Q44 10 32 17 Z" fill="#451a03" />
+                    <circle cx="40" cy="26" r="1.8" fill="#0f172a" />
+                    <circle cx="49" cy="26" r="1.8" fill="#0f172a" />
+
+                    {/* Right Articulated Sword Arm (Cheers, Salutes, or Strikes) */}
+                    <g
+                      className={
+                        activeEmote === 'cheer'
+                          ? 'animate-emote-cheer-arm-r'
+                          : activeEmote === 'salute'
+                            ? 'animate-emote-salute-arm'
+                            : ''
+                      }
+                    >
+                      <rect x="57" y="45" width="11" height="28" rx="5" fill="#1d4ed8" />
+                      <circle cx="63" cy="74" r="5" fill="#e2b494" />
+                      <g transform="translate(65, 22) rotate(14)">
+                        <polygon points="0,0 7,0 9,52 3.5,60 -2,52" fill="url(#bladeSteel)" />
+                        <rect x="-5" y="48" width="17" height="5" rx="2" fill="#f59e0b" />
+                        <rect x="1.5" y="53" width="4" height="10" rx="1.5" fill="#78350f" />
+                      </g>
+                    </g>
                   </svg>
 
-                  {/* Companion Sprite */}
-                  <svg width="46" height="54" viewBox="0 0 50 60" aria-label="Emberkin Companion">
-                    <ellipse cx="25" cy="54" rx="14" ry="4" fill="rgba(0,0,0,0.4)" />
-                    <circle cx="25" cy="34" r="14" fill="#0ea5e9" />
-                    <polygon points="15,24 12,12 22,20" fill="#fbbf24" />
-                    <polygon points="35,24 38,12 28,20" fill="#fbbf24" />
-                    <circle cx="20" cy="33" r="2.3" fill="#ffffff" />
-                    <circle cx="30" cy="33" r="2.3" fill="#ffffff" />
+                  {/* Shaded Spirit-Kin Companion */}
+                  <svg
+                    width="54"
+                    height="64"
+                    viewBox="0 0 60 70"
+                    className="drop-shadow-[0_10px_12px_rgba(0,0,0,0.85)]"
+                    aria-label="Emberkin Companion"
+                  >
+                    <defs>
+                      <radialGradient id="kinOrb" cx="40%" cy="35%" r="65%">
+                        <stop offset="0%" stopColor="#7dd3fc" />
+                        <stop offset="100%" stopColor="#0284c7" />
+                      </radialGradient>
+                    </defs>
+                    <ellipse cx="30" cy="62" rx="16" ry="5" fill="rgba(0,0,0,0.45)" />
+                    <path d="M16 40 Q8 28 14 16 Q24 24 22 36 Z" fill="#f59e0b" />
+                    <path d="M44 40 Q52 28 46 16 Q36 24 38 36 Z" fill="#f59e0b" />
+                    <circle cx="30" cy="40" r="16" fill="url(#kinOrb)" stroke="#bae6fd" strokeWidth="1.5" />
+                    <circle cx="24" cy="38" r="2.8" fill="#ffffff" />
+                    <circle cx="36" cy="38" r="2.8" fill="#ffffff" />
+                    <circle cx="24.6" cy="38" r="1.2" fill="#0f172a" />
+                    <circle cx="36.6" cy="38" r="1.2" fill="#0f172a" />
+                    <polygon points="30,10 34,18 30,22 26,18" fill="#fde047" />
                   </svg>
                 </div>
 
-                {/* Right: Target Beast + Overhead Health Bar + Hit Splats */}
+                {/* Right: Detailed Beast + Overhead Health Bar + Hit Splats */}
                 <div className="relative z-10 flex flex-col items-center mb-2">
                   {/* Floating Hit Splats */}
                   <div className="pointer-events-none absolute -top-6 inset-x-0 h-28">
@@ -445,7 +556,7 @@ export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> =
                   </div>
 
                   {/* Overhead Health & Bind Threshold Gauge */}
-                  <div className="w-44 sm:w-52 mb-3 rounded-lg bg-slate-950/90 border border-white/10 p-2.5">
+                  <div className="w-44 sm:w-52 mb-3 rounded-lg bg-slate-950/92 border border-white/15 p-2.5 shadow-xl backdrop-blur-sm">
                     <div className="flex items-center justify-between text-[11px] font-semibold mb-1.5">
                       <span className="text-white truncate">{activeMonster.name}</span>
                       <span className="font-mono-num text-slate-300 shrink-0">
@@ -463,7 +574,6 @@ export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> =
                         }`}
                         style={{ width: `${tamedCompanion ? 100 : hpPercent}%` }}
                       />
-                      {/* 65% Binding Threshold Marker */}
                       {!tamedCompanion && (
                         <div
                           title="65% Bind Threshold"
@@ -480,37 +590,60 @@ export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> =
                     </div>
                   </div>
 
-                  {/* Beast Silhouette */}
+                  {/* Multi-Layered Frontier Beast SVG */}
                   <div className={beastRecoil ? 'animate-recoil-shake' : ''}>
-                    <svg width="112" height="106" viewBox="0 0 120 110" aria-label={activeMonster.name}>
-                      <ellipse cx="60" cy="100" rx="34" ry="7" fill="rgba(0,0,0,0.5)" />
+                    <svg
+                      width="132"
+                      height="118"
+                      viewBox="0 0 132 118"
+                      className="drop-shadow-[0_14px_16px_rgba(0,0,0,0.85)]"
+                      aria-label={activeMonster.name}
+                    >
+                      <defs>
+                        <radialGradient id="beastShell" cx="42%" cy="35%" r="65%">
+                          <stop offset="0%" stopColor={activeMonster.accentColor} stopOpacity="0.85" />
+                          <stop offset="45%" stopColor={activeMonster.bodyColor} />
+                          <stop offset="100%" stopColor="#090d14" />
+                        </radialGradient>
+                      </defs>
+                      <ellipse cx="66" cy="108" rx="40" ry="8" fill="rgba(0,0,0,0.55)" />
                       {tamedCompanion && (
                         <circle
-                          cx="60"
-                          cy="58"
-                          r="42"
+                          cx="66"
+                          cy="64"
+                          r="48"
                           fill="none"
                           stroke="#c084fc"
-                          strokeWidth="2"
-                          strokeDasharray="6 4"
+                          strokeWidth="2.5"
+                          strokeDasharray="7 4"
                         />
                       )}
-                      <ellipse cx="60" cy="64" rx="32" ry="26" fill={activeMonster.bodyColor} />
-                      <polygon
-                        points="38,44 26,18 50,36"
-                        fill={activeMonster.accentColor}
+                      {/* Back Spines / Wings */}
+                      <polygon points="44,34 66,8 88,34" fill={activeMonster.accentColor} opacity="0.85" />
+                      {/* Legs */}
+                      <rect x="38" y="80" width="14" height="24" rx="5" fill={activeMonster.bodyColor} />
+                      <rect x="80" y="80" width="14" height="24" rx="5" fill={activeMonster.bodyColor} />
+                      {/* Armored Body */}
+                      <ellipse
+                        cx="66"
+                        cy="66"
+                        rx="38"
+                        ry="30"
+                        fill="url(#beastShell)"
+                        stroke={activeMonster.accentColor}
+                        strokeWidth="1.5"
                       />
-                      <polygon
-                        points="82,44 94,18 70,36"
-                        fill={activeMonster.accentColor}
-                      />
-                      <circle cx="48" cy="58" r="4" fill="#fef08a" />
-                      <circle cx="72" cy="58" r="4" fill="#fef08a" />
+                      {/* Horns */}
+                      <path d="M40 46 Q24 22 36 14 Q46 28 52 40 Z" fill={activeMonster.accentColor} />
+                      <path d="M92 46 Q108 22 96 14 Q86 28 80 40 Z" fill={activeMonster.accentColor} />
+                      {/* Brow Plates & Glowing Eyes */}
+                      <polygon points="44,54 58,60 44,64" fill="#fef08a" />
+                      <polygon points="88,54 74,60 88,64" fill="#fef08a" />
                       <path
-                        d="M44 74 Q60 82 76 74"
+                        d="M46 78 Q66 86 86 78"
                         fill="none"
                         stroke={activeMonster.accentColor}
-                        strokeWidth="3"
+                        strokeWidth="3.5"
                         strokeLinecap="round"
                       />
                     </svg>
@@ -519,7 +652,7 @@ export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> =
               </div>
 
               {/* Combat Status Strip */}
-              <div className="px-4 py-3 border-t border-white/[0.08] bg-slate-950/90 text-xs text-slate-300 flex items-center justify-between gap-3">
+              <div className="px-4 py-3 border-t border-white/[0.08] bg-slate-950/95 text-xs text-slate-300 flex items-center justify-between gap-3">
                 <span>{combatFeedback}</span>
                 {comboStep > 0 && !tamedCompanion && (
                   <span className="font-mono-num text-amber-400 font-semibold whitespace-nowrap shrink-0">
@@ -598,15 +731,19 @@ export const InteractiveTrialShowcase: React.FC<InteractiveTrialShowcaseProps> =
                     <Smile className="w-3.5 h-3.5 text-purple-400" />
                     <span>Character Emotes</span>
                   </span>
-                  <div className="flex items-center gap-1.5">
-                    {['Wave!', 'Cheer!', 'Salute!'].map((em) => (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {EMOTE_OPTIONS.map((em) => (
                       <button
-                        key={em}
+                        key={em.id}
                         type="button"
                         onClick={() => handleTriggerEmote(em)}
-                        className="min-h-[34px] px-3 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-200 border border-white/10 text-xs font-medium cursor-pointer"
+                        className={`min-h-[34px] px-3 py-1 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
+                          activeEmote === em.id
+                            ? 'bg-amber-500 text-slate-950 border-amber-400'
+                            : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-white/10'
+                        }`}
                       >
-                        {em.replace('!', '')}
+                        {em.label}
                       </button>
                     ))}
                   </div>

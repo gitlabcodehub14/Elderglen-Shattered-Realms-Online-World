@@ -62,8 +62,8 @@ export const AgeVerificationModal: React.FC<AgeVerificationModalProps> = ({
       }
 
       const link = document.createElement('a');
-      link.href = '/api/download/18plus-apk?verified=true';
-      link.download = 'elderglen-shattered-realms-online-world-18plus.apk';
+      link.href = '/api/download/18plus-kit?verified=true';
+      link.download = 'elderglen-android-18plus-studio-kit.zip';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -71,8 +71,8 @@ export const AgeVerificationModal: React.FC<AgeVerificationModalProps> = ({
       onClose();
     } catch {
       const link = document.createElement('a');
-      link.href = '/downloads/elderglen-shattered-realms-online-world-18plus.apk';
-      link.download = 'elderglen-shattered-realms-online-world-18plus.apk';
+      link.href = '/downloads/elderglen-android-18plus-studio-kit.zip';
+      link.download = 'elderglen-android-18plus-studio-kit.zip';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -112,7 +112,7 @@ export const AgeVerificationModal: React.FC<AgeVerificationModalProps> = ({
 
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            The 18+ Frontier APK includes mature visuals and uncensored dialogue (gameplay is 100% identical to PG-13 Citadel). Birth dates are verified statelessly and never stored.
+            The 18+ Frontier Android Studio Kit includes mature visuals and uncensored dialogue config (gameplay is 100% identical to PG-13 Citadel). Birth dates are verified statelessly and never stored.
           </p>
 
           <div className="grid grid-cols-3 gap-2.5">

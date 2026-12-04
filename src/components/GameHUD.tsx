@@ -13,6 +13,7 @@ import {
   Sparkles,
   Sun,
   Sword,
+  Users,
   Volume2,
   VolumeX,
   Wifi,
@@ -341,6 +342,15 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             >
               <HeartHandshake className="w-3.5 h-3.5" />
               Spirit-Kin
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenCodex('guild')}
+              className="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>{player.guild ? `[${player.guild.tag}]` : 'Guild'}</span>
             </button>
 
             <button

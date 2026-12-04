@@ -11,6 +11,16 @@ import crypto from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
 import { GoogleGenAI } from '@google/genai';
 import { hashWithSaltAndPepper } from './src/engine/privacyShield.ts';
+import {
+  createGuildInvite,
+  createGuildRecord,
+  joinGuildFromInvite,
+  removeGuildMember,
+  storeItemInGuildVault,
+  updateGuildMemberRole,
+  withdrawItemFromGuildVault,
+} from './src/engine/guildSystem.ts';
+import type { GuildInvite, GuildRole, GuildState } from './src/types/game.ts';
 
 // Server-side Privacy Pepper (configured via environment secret or ephemeral CSPRNG per process)
 const SERVER_PRIVACY_PEPPER =
@@ -59,6 +69,48 @@ const DEFAULT_BOSSES: Array<{ id: string; maxHp: number }> = [
 ];
 
 const rooms = new Map<string, RoomState>();
+const guilds = new Map<string, GuildState>();
+const guildInvitesByPlayer = new Map<string, GuildInvite[]>();
+
+function findGuildForPlayer(playerId: string): GuildState | null {
+  for (const g of guilds.values()) {
+    if (g.members.some((m) => m.id === playerId)) {
+      return g;
+    }
+  }
+  return null;
+}
+
+function findConnectedPeer(targetIdOrName: string): PeerRecord | null {
+  const query = targetIdOrName.trim().toLowerCase();
+  if (!query) return null;
+  for (const room of rooms.values()) {
+    const byId = room.peers.get(targetIdOrName);
+    if (byId) return byId;
+    for (const peer of room.peers.values()) {
+      if (peer.name.toLowerCase() === query) {
+        return peer;
+      }
+    }
+  }
+  return null;
+}
+
+function broadcastGuildState(guild: GuildState): void {
+  const normalizedMembers = guild.members.map((m) => ({
+    ...m,
+    online: Boolean(findConnectedPeer(m.id)),
+  }));
+  const enriched: GuildState = { ...guild, members: normalizedMembers };
+  guilds.set(guild.id, enriched);
+  const payload = JSON.stringify({ type: 'guild:state', guild: enriched });
+  for (const member of normalizedMembers) {
+    const peer = findConnectedPeer(member.id);
+    if (peer && peer.ws.readyState === WebSocket.OPEN) {
+      peer.ws.send(payload);
+    }
+  }
+}
 
 function getOrCreateRoom(roomId: string): RoomState {
   const cleanId = (roomId || 'expanse-alpha').slice(0, 32).replace(/[^a-zA-Z0-9_-]/g, '') || 'expanse-alpha';
@@ -116,8 +168,25 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
-  // Serve static downloads (APKs, IPA, Chrome PC Web Launcher)
+  // Serve dynamic Chrome Launcher HTML with live origin injected before static fallback
   const downloadsPath = path.resolve(__dirname, 'public/downloads');
+  app.get('/downloads/elderglen-chrome-web-app.html', (req, res) => {
+    const htmlPath = path.join(downloadsPath, 'elderglen-chrome-web-app.html');
+    if (!fs.existsSync(htmlPath)) {
+      return res.status(404).send('Launcher not found.');
+    }
+    const protoHeader = String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
+    const hostHeader = String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0].trim();
+    const resolvedOrigin = hostHeader
+      ? `${protoHeader}://${hostHeader}`
+      : 'https://ais-pre-w4uhqbi3lg7dszb7o4cec7-369890143885.us-east1.run.app';
+    const rawHtml = fs.readFileSync(htmlPath, 'utf-8');
+    const html = rawHtml.replace(/__ELDERGLEN_LIVE_ORIGIN__/g, resolvedOrigin);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="elderglen-chrome-web-app.html"');
+    return res.send(html);
+  });
+
   if (fs.existsSync(downloadsPath)) {
     app.use('/downloads', express.static(downloadsPath));
   }
@@ -146,6 +215,13 @@ async function startServer() {
   });
 
   app.get('/api/downloads', (_req, res) => {
+    const fileSize = (name: string) => {
+      try {
+        return fs.statSync(path.join(downloadsPath, name)).size;
+      } catch {
+        return 0;
+      }
+    };
     res.json({
       ok: true,
       appName: 'Elderglen: Shattered Realms —— Online World',
@@ -153,58 +229,57 @@ async function startServer() {
       versionCode: 3,
       files: [
         {
-          id: 'android-pg13',
+          id: 'android-pg13-kit',
           platform: 'Android',
-          title: 'Android APK (PG-13 Citadel Edition)',
-          filename: 'elderglen-shattered-realms-online-world-pg13.apk',
-          url: '/downloads/elderglen-shattered-realms-online-world-pg13.apk',
+          title: 'Android Studio Kit (PG-13 Citadel Edition)',
+          filename: 'elderglen-android-pg13-studio-kit.zip',
+          url: '/downloads/elderglen-android-pg13-studio-kit.zip',
           rating: 'PG-13',
-          sizeBytes: 1542000,
-          description: 'Full Android APK package with standard Citadel graphics, dialog, and visuals.',
+          sizeBytes: fileSize('elderglen-android-pg13-studio-kit.zip'),
+          description: 'Compilable Android Studio project (Gradle, Manifest, MainActivity, Citadel config) for APK/AAB builds.',
         },
         {
-          id: 'android-18plus',
+          id: 'android-18plus-kit',
           platform: 'Android',
-          title: 'Android APK (18+ Frontier Edition)',
-          filename: 'elderglen-shattered-realms-online-world-18plus.apk',
-          url: '/downloads/elderglen-shattered-realms-online-world-18plus.apk',
+          title: 'Android Studio Kit (18+ Frontier Edition)',
+          filename: 'elderglen-android-18plus-studio-kit.zip',
+          url: '/api/download/18plus-kit',
           rating: '18+',
-          sizeBytes: 1558000,
-          description: 'Full Android APK package with mature frontier fantasy dialog, visuals, and shaders.',
+          sizeBytes: fileSize('elderglen-android-18plus-studio-kit.zip'),
+          description: 'Compilable Android Studio project with Frontier mature shaders & dialog and identical mechanics.',
         },
         {
-          id: 'apple-ipa',
+          id: 'apple-ios-kit',
           platform: 'iOS / Apple',
-          title: 'Apple iOS IPA Package',
-          filename: 'elderglen-shattered-realms-online-world.ipa',
-          url: '/downloads/elderglen-shattered-realms-online-world.ipa',
+          title: 'Apple iOS Xcode Project Kit',
+          filename: 'elderglen-ios-xcode-kit.zip',
+          url: '/downloads/elderglen-ios-xcode-kit.zip',
           rating: 'Universal',
-          sizeBytes: 1680000,
-          description: 'Apple iOS application package (.ipa) with embedded mobile configuration.',
+          sizeBytes: fileSize('elderglen-ios-xcode-kit.zip'),
+          description: 'SwiftUI + WKWebView project source and Info.plist for building signed iOS/iPadOS .ipa archives in Xcode.',
         },
         {
           id: 'chrome-pc',
           platform: 'PC / Chrome',
-          title: 'Chrome Browser Web Player (.html)',
+          title: 'Chrome Browser Web Launcher (.html)',
           filename: 'elderglen-chrome-web-app.html',
           url: '/downloads/elderglen-chrome-web-app.html',
           rating: 'Universal',
-          sizeBytes: 42000,
-          description: 'Direct offline/online browser launcher file for Google Chrome & Chromium on PC/Mac.',
+          sizeBytes: fileSize('elderglen-chrome-web-app.html'),
+          description: 'Direct launcher file pre-bound to this live realm URL for Chrome & Chromium on desktop or mobile.',
         },
       ],
       legalZipUrl: '/downloads/Legal.zip',
     });
   });
 
-  // Legal & Compliance Document Endpoints (Strict Allowlist)
+  // Public Legal & Compliance Document Endpoints (Private developer checklists excluded)
   const ALLOWED_LEGAL_DOCS = new Set([
     'LICENSE',
     'PRIVACY_POLICY.md',
     'TERMS_OF_SERVICE.md',
     'COPYRIGHT_AND_TRADEMARKS.md',
     'THIRD_PARTY_LICENSES.md',
-    'GOOGLE_PLAY_COMPLIANCE_CHECKLIST.md',
     'APPLE_APP_STORE_AND_CHROME_COMPLIANCE.md',
     'DATA_RETENTION_AND_DELETION_POLICY.md',
     'LEGAL_AND_INSURANCE_GUIDE.md',
@@ -291,8 +366,8 @@ async function startServer() {
     }
   });
 
-  // Protected 18+ APK Download Endpoint
-  app.get('/api/download/18plus-apk', (req, res) => {
+  // Protected 18+ Android Studio Kit Download Endpoint
+  const handleProtected18PlusDownload = (req: express.Request, res: express.Response) => {
     const verified = req.query.verified === 'true';
     if (!verified) {
       return res.status(403).json({
@@ -302,13 +377,15 @@ async function startServer() {
       });
     }
 
-    const apkPath = path.resolve(__dirname, 'public/downloads/elderglen-shattered-realms-online-world-18plus.apk');
-    if (!fs.existsSync(apkPath)) {
+    const kitPath = path.resolve(__dirname, 'public/downloads/elderglen-android-18plus-studio-kit.zip');
+    if (!fs.existsSync(kitPath)) {
       return res.status(404).json({ ok: false, error: 'FILE_NOT_FOUND' });
     }
 
-    res.download(apkPath, 'elderglen-shattered-realms-online-world-18plus.apk');
-  });
+    return res.download(kitPath, 'elderglen-android-18plus-studio-kit.zip');
+  };
+  app.get('/api/download/18plus-kit', handleProtected18PlusDownload);
+  app.get('/api/download/18plus-apk', handleProtected18PlusDownload);
 
   app.get('/api/rooms', (_req, res) => {
     const summary = Array.from(rooms.values()).map((r) => ({
@@ -416,6 +493,16 @@ Respond strictly in character in 2-3 concise, atmospheric, engaging sentences. D
           .filter((p) => p.id !== id)
           .map(serializePeer);
 
+        // Register or sync player's guild membership
+        if (msg.guild && typeof msg.guild === 'object') {
+          const incomingGuild = msg.guild as GuildState;
+          if (incomingGuild.id && !guilds.has(incomingGuild.id) && incomingGuild.members?.some((m) => m.id === id)) {
+            guilds.set(incomingGuild.id, incomingGuild);
+          }
+        }
+        const playerGuild = findGuildForPlayer(id);
+        const pendingInvites = guildInvitesByPlayer.get(id) || [];
+
         ws.send(
           JSON.stringify({
             type: 'room:init',
@@ -423,8 +510,14 @@ Respond strictly in character in 2-3 concise, atmospheric, engaging sentences. D
             selfId: id,
             peers: existingPeers,
             bosses: Array.from(room.bosses.values()),
+            guild: playerGuild,
+            pendingGuildInvites: pendingInvites,
           })
         );
+
+        if (playerGuild) {
+          broadcastGuildState(playerGuild);
+        }
 
         broadcastToRoom(room, { type: 'player:joined', peer: serializePeer(peer) }, id);
         return;
@@ -502,6 +595,171 @@ Respond strictly in character in 2-3 concise, atmospheric, engaging sentences. D
           attackerId: currentPeer.id,
           attackerName: currentPeer.name,
         });
+      } else if (type === 'guild:create') {
+        const alreadyInGuild = findGuildForPlayer(currentPeer.id);
+        if (alreadyInGuild) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: 'Leave your current guild before creating a new one.' }));
+          return;
+        }
+        const created = createGuildRecord({
+          name: String(msg.name || ''),
+          tag: String(msg.tag || ''),
+          description: String(msg.description || ''),
+          leaderId: currentPeer.id,
+          leaderName: currentPeer.name,
+          leaderLevel: currentPeer.level,
+        });
+        if (!created.ok) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: created.error }));
+          return;
+        }
+        guilds.set(created.guild.id, created.guild);
+        broadcastGuildState(created.guild);
+      } else if (type === 'guild:invite') {
+        const guild = findGuildForPlayer(currentPeer.id);
+        if (!guild) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: 'You are not in a guild.' }));
+          return;
+        }
+        const targetRef = String(msg.targetId || msg.targetName || '');
+        const targetPeer = findConnectedPeer(targetRef);
+        const resolvedId = targetPeer ? targetPeer.id : String(msg.targetId || `player-${targetRef.toLowerCase()}`);
+        const resolvedName = targetPeer ? targetPeer.name : String(msg.targetName || targetRef);
+        const res = createGuildInvite(guild, currentPeer.id, resolvedId, resolvedName);
+        if (!res.ok) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: res.error }));
+          return;
+        }
+        guilds.set(res.guild.id, res.guild);
+        const existingInvites = guildInvitesByPlayer.get(resolvedId) || [];
+        guildInvitesByPlayer.set(
+          resolvedId,
+          [res.invite, ...existingInvites.filter((i) => i.guildId !== guild.id)]
+        );
+        broadcastGuildState(res.guild);
+        if (targetPeer && targetPeer.ws.readyState === WebSocket.OPEN) {
+          targetPeer.ws.send(JSON.stringify({ type: 'guild:invite_received', invite: res.invite }));
+        }
+      } else if (type === 'guild:respond_invite') {
+        const inviteId = String(msg.inviteId || '');
+        const accept = Boolean(msg.accept);
+        const playerInvites = guildInvitesByPlayer.get(currentPeer.id) || [];
+        const invite = playerInvites.find((i) => i.id === inviteId);
+        guildInvitesByPlayer.set(
+          currentPeer.id,
+          playerInvites.filter((i) => i.id !== inviteId)
+        );
+        if (!accept || !invite) {
+          return;
+        }
+        const guild = guilds.get(invite.guildId);
+        if (!guild) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: 'That guild no longer exists.' }));
+          return;
+        }
+        const res = joinGuildFromInvite(
+          guild,
+          invite,
+          currentPeer.id,
+          currentPeer.name,
+          currentPeer.level
+        );
+        if (!res.ok) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: res.error }));
+          return;
+        }
+        broadcastGuildState(res.guild);
+      } else if (type === 'guild:set_role') {
+        const guild = findGuildForPlayer(currentPeer.id);
+        if (!guild) return;
+        const targetId = String(msg.targetId || '');
+        const role = String(msg.role || 'Member') as GuildRole;
+        const res = updateGuildMemberRole(guild, currentPeer.id, targetId, role);
+        if (!res.ok) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: res.error }));
+          return;
+        }
+        broadcastGuildState(res.guild);
+      } else if (type === 'guild:kick') {
+        const guild = findGuildForPlayer(currentPeer.id);
+        if (!guild) return;
+        const targetId = String(msg.targetId || '');
+        const res = removeGuildMember(guild, currentPeer.id, targetId);
+        if (!res.ok) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: res.error }));
+          return;
+        }
+        const targetPeer = findConnectedPeer(targetId);
+        if (targetPeer && targetPeer.ws.readyState === WebSocket.OPEN) {
+          targetPeer.ws.send(JSON.stringify({ type: 'guild:state', guild: null }));
+        }
+        if (res.guild) {
+          broadcastGuildState(res.guild);
+        } else {
+          guilds.delete(guild.id);
+        }
+      } else if (type === 'guild:leave') {
+        const guild = findGuildForPlayer(currentPeer.id);
+        if (!guild) return;
+        const res = removeGuildMember(guild, currentPeer.id, currentPeer.id);
+        if (!res.ok) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: res.error }));
+          return;
+        }
+        ws.send(JSON.stringify({ type: 'guild:state', guild: null }));
+        if (res.guild) {
+          broadcastGuildState(res.guild);
+        } else {
+          guilds.delete(guild.id);
+        }
+      } else if (type === 'guild:vault_deposit') {
+        const guild = findGuildForPlayer(currentPeer.id);
+        if (!guild) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: 'You are not in a guild.' }));
+          return;
+        }
+        const itemId = String(msg.itemId || '');
+        const itemName = String(msg.itemName || itemId);
+        const quantity = Number(msg.quantity || 1);
+        const res = storeItemInGuildVault(guild, currentPeer.id, itemId, itemName, quantity);
+        if (!res.ok) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: res.error }));
+          return;
+        }
+        broadcastGuildState(res.guild);
+        ws.send(
+          JSON.stringify({
+            type: 'guild:vault_ack',
+            action: 'stored',
+            itemId,
+            itemName,
+            quantity,
+          })
+        );
+      } else if (type === 'guild:vault_withdraw') {
+        const guild = findGuildForPlayer(currentPeer.id);
+        if (!guild) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: 'You are not in a guild.' }));
+          return;
+        }
+        const itemId = String(msg.itemId || '');
+        const itemName = String(msg.itemName || itemId);
+        const quantity = Number(msg.quantity || 1);
+        const res = withdrawItemFromGuildVault(guild, currentPeer.id, itemId, itemName, quantity);
+        if (!res.ok) {
+          ws.send(JSON.stringify({ type: 'guild:error', error: res.error }));
+          return;
+        }
+        broadcastGuildState(res.guild);
+        ws.send(
+          JSON.stringify({
+            type: 'guild:vault_ack',
+            action: 'withdrawn',
+            itemId,
+            itemName,
+            quantity: res.withdrawnQty,
+          })
+        );
       } else if (type === 'ping') {
         ws.send(JSON.stringify({ type: 'pong', ts: Date.now(), clientSent: msg.ts }));
       }
@@ -513,6 +771,10 @@ Respond strictly in character in 2-3 concise, atmospheric, engaging sentences. D
         broadcastToRoom(currentRoom, { type: 'player:left', id: currentPeer.id });
         if (currentRoom.peers.size === 0 && currentRoom.id !== 'expanse-alpha') {
           rooms.delete(currentRoom.id);
+        }
+        const guild = findGuildForPlayer(currentPeer.id);
+        if (guild) {
+          broadcastGuildState(guild);
         }
       }
     });
@@ -546,6 +808,14 @@ Respond strictly in character in 2-3 concise, atmospheric, engaging sentences. D
   function currentRoomOrFallback(room: RoomState) {
     return room;
   }
+
+  // Block direct HTTP access to private developer guides and raw markdown folders
+  app.use('/developer-guides', (_req, res) => {
+    res.status(404).json({ ok: false, error: 'NOT_FOUND' });
+  });
+  app.use('/legal', (_req, res) => {
+    res.status(404).json({ ok: false, error: 'NOT_FOUND' });
+  });
 
   const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(path.resolve(__dirname, 'dist'));
 

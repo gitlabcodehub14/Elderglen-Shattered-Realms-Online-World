@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Download, Smartphone, Apple, Monitor, Play, FileCode } from 'lucide-react';
+import { Download, Smartphone, Apple, Monitor, Play, FileCode, FolderArchive } from 'lucide-react';
 import { VERSION_NAME, VERSION_CODE } from '../../version';
 import { AgeVerificationModal } from '../AgeVerificationModal';
+import { PWAInstallButton } from '../PWAInstallBanner';
 
 interface DownloadsPageProps {
   onPlayNow: () => void;
@@ -18,25 +19,25 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
           Release v{VERSION_NAME} · Build {VERSION_CODE}
         </div>
         <h1 className="text-[clamp(2rem,3.5vw,2.75rem)] font-extrabold text-white font-display tracking-tight leading-tight">
-          Game Clients &amp; Downloads
+          Install App &amp; Developer Kits
         </h1>
         <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-          All editions connect to shared multiplayer realms and support encrypted local saves (<span className="font-mono-num">.elderglen</span>).
+          Install Elderglen directly as a standalone offline-capable app on Chrome, Android, and iPhone/iPad, or download compilable source kits for Android Studio and Xcode.
         </p>
       </div>
 
-      {/* Platform Editions Grid */}
+      {/* Platform Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Chrome / PC (Primary Instant Play) */}
+        {/* Chrome / PC & Universal App Install */}
         <div className="pro-surface-accent rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <Monitor className="w-6 h-6 text-amber-400 shrink-0" />
                 <div>
-                  <h2 className="text-lg font-bold text-white">Google Chrome &amp; PC</h2>
+                  <h2 className="text-lg font-bold text-white">Standalone App (PC &amp; Mobile)</h2>
                   <div className="text-xs text-amber-300/90 font-mono-num uppercase">
-                    Instant WebGL · No Install Required
+                    Instant Install · Fullscreen WebGL + Offline Cache
                   </div>
                 </div>
               </div>
@@ -45,18 +46,23 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Play directly inside Chrome with full keyboard/mouse combat, or download the standalone launcher file.
+              Install directly onto Windows, macOS, Android, or iOS without package-installer errors, or grab the live-linked Chrome HTML launcher.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-white/10">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-4 border-t border-white/10">
+            <PWAInstallButton
+              alwaysShowGuide
+              label="Install App Now"
+              className="flex-1 min-h-[46px] px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            />
             <button
               type="button"
               onClick={onPlayNow}
-              className="flex-1 min-h-[46px] px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white border border-white/15 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <Play className="w-4 h-4 fill-current shrink-0" />
-              <span>Play in Chrome</span>
+              <Play className="w-4 h-4 fill-current text-amber-400 shrink-0" />
+              <span>Play Now</span>
             </button>
             <a
               href="/downloads/elderglen-chrome-web-app.html"
@@ -69,7 +75,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
           </div>
         </div>
 
-        {/* Apple iOS IPA */}
+        {/* Apple iOS & Xcode Source Kit */}
         <div className="pro-surface rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -78,32 +84,32 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
                 <div>
                   <h2 className="text-lg font-bold text-white">Apple iOS &amp; iPadOS</h2>
                   <div className="text-xs text-slate-400 font-mono-num uppercase">
-                    Universal IPA · iOS 15+
+                    Home Screen App + Xcode SwiftUI Kit (.zip)
                   </div>
                 </div>
               </div>
               <span className="text-xs font-mono-num uppercase tracking-wider text-sky-300">
-                PG-13
+                iOS 15+
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Full touch HUD with virtual movement stick, Spirit-Kin binding, emotes, and cross-platform realm sync. Sideload via AltStore or Sideloadly.
+              Players can add directly from iOS Safari with zero signing issues. Developers can download the SwiftUI + WKWebView Xcode kit to archive signed builds.
             </p>
           </div>
 
-          <div className="pt-4 border-t border-white/[0.08]">
+          <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-white/[0.08]">
             <a
-              href="/downloads/elderglen-shattered-realms-online-world.ipa"
-              download="elderglen-shattered-realms-online-world.ipa"
-              className="w-full min-h-[46px] px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/35 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              href="/downloads/elderglen-ios-xcode-kit.zip"
+              download="elderglen-ios-xcode-kit.zip"
+              className="flex-1 min-h-[46px] px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/35 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <Download className="w-4 h-4 shrink-0" />
-              <span>Download Apple iOS (.ipa)</span>
+              <FolderArchive className="w-4 h-4 shrink-0" />
+              <span>Xcode iOS Kit (.zip)</span>
             </a>
           </div>
         </div>
 
-        {/* Android APK - PG-13 Citadel Edition */}
+        {/* Android Studio Kit - PG-13 Citadel Edition */}
         <div className="pro-surface rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -112,7 +118,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
                 <div>
                   <h2 className="text-lg font-bold text-white">Android · Citadel Edition</h2>
                   <div className="text-xs text-slate-400 font-mono-num uppercase">
-                    Standard Heroic Visuals &amp; Dialogue
+                    Android Studio Gradle Project (.zip)
                   </div>
                 </div>
               </div>
@@ -121,23 +127,23 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Full 3D world, companion binding, and multiplayer sync with standard heroic Citadel shaders and filtered dialogue.
+              Ready-to-compile Android Studio Gradle project (`MainActivity`, `AndroidManifest.xml`, Citadel config) for building signed `.apk` or `.aab` Play bundles.
             </p>
           </div>
 
           <div className="pt-4 border-t border-white/[0.08]">
             <a
-              href="/downloads/elderglen-shattered-realms-online-world-pg13.apk"
-              download="elderglen-shattered-realms-online-world-pg13.apk"
+              href="/downloads/elderglen-android-pg13-studio-kit.zip"
+              download="elderglen-android-pg13-studio-kit.zip"
               className="w-full min-h-[46px] px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/35 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4 shrink-0" />
-              <span>Download Citadel APK (PG-13)</span>
+              <span>Citadel Android Studio Kit (.zip)</span>
             </a>
           </div>
         </div>
 
-        {/* Android APK - 18+ Frontier Edition */}
+        {/* Android Studio Kit - 18+ Frontier Edition */}
         <div className="pro-surface rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -146,7 +152,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
                 <div>
                   <h2 className="text-lg font-bold text-white">Android · Frontier Edition</h2>
                   <div className="text-xs text-slate-400 font-mono-num uppercase">
-                    Mature Shaders &amp; Uncensored Dialogue
+                    Mature Shaders &amp; Uncensored Dialogue Kit (.zip)
                   </div>
                 </div>
               </div>
@@ -155,7 +161,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Identical mechanics and multiplayer engine paired with dark fantasy combat shaders and mature lore. Requires 18+ verification.
+              Identical Gradle codebase and mechanics paired with Frontier mature shaders &amp; dialogue config. Requires 18+ age verification before download.
             </p>
           </div>
 
@@ -166,20 +172,20 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               className="w-full min-h-[46px] px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-500/35 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4 shrink-0" />
-              <span>Download Frontier APK (18+)</span>
+              <span>Frontier Android Studio Kit (18+)</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Compact Quick Install Note */}
-      <div className="pro-surface rounded-xl p-5 text-xs sm:text-sm text-slate-400 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      {/* Honest Install Guidance */}
+      <div className="pro-surface rounded-xl p-5 text-xs sm:text-sm text-slate-300 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <span>
-          <strong className="text-slate-200">Android:</strong> Enable unknown apps to install APKs.{' '}
-          <strong className="text-slate-200 ml-2">iOS:</strong> Sign .ipa with AltStore or Sideloadly.
+          <strong className="text-white">Playing on Phone Today?</strong> Use{' '}
+          <strong className="text-amber-300">Install App Now</strong> (Chrome Android or Safari Add to Home Screen). Native mobile source kits compile cleanly in Android Studio / Xcode.
         </span>
-        <span className="font-mono-num text-amber-300/90">
-          Browser Tip: Enable Fullscreen to disable top pull-to-refresh.
+        <span className="font-mono-num text-amber-300/90 shrink-0">
+          Standalone Mode Enabled · Offline Ready
         </span>
       </div>
 
@@ -188,8 +194,8 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
           onClose={() => setShowAgeModal(false)}
           onSelectPg13Instead={() => {
             const link = document.createElement('a');
-            link.href = '/downloads/elderglen-shattered-realms-online-world-pg13.apk';
-            link.download = 'elderglen-shattered-realms-online-world-pg13.apk';
+            link.href = '/downloads/elderglen-android-pg13-studio-kit.zip';
+            link.download = 'elderglen-android-pg13-studio-kit.zip';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);

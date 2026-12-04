@@ -21,6 +21,8 @@ function normalizePlayerState(state: PlayerState): PlayerState {
     ...state,
     companions,
     activeCompanionUid,
+    guild: state.guild ?? null,
+    pendingGuildInvites: Array.isArray(state.pendingGuildInvites) ? state.pendingGuildInvites : [],
     inventory,
     settings: {
       ...state.settings,

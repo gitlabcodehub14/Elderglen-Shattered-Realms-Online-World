@@ -3,12 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Elderglen: Shattered Realms —— Online World - PC Chrome Launcher</title>
-  <meta name="description" content="Google Chrome Launcher for Elderglen: Shattered Realms —— Online World.">
+  <title>Elderglen: Shattered Realms —— Online World - Chrome Web Launcher</title>
+  <meta name="description" content="Direct Chrome Launcher for Elderglen: Shattered Realms —— Online World.">
   <meta name="theme-color" content="#070a0f">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -40,10 +37,10 @@
       margin-bottom: 12px;
     }
     h1 {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 28px;
+      font-family: Georgia, serif;
+      font-size: 26px;
       font-weight: 800;
-      letter-spacing: 1.5px;
+      letter-spacing: 1px;
       color: #ffffff;
       margin-bottom: 8px;
     }
@@ -64,6 +61,8 @@
       gap: 12px;
     }
     .btn {
+      display: inline-block;
+      text-decoration: none;
       padding: 14px 24px;
       border-radius: 8px;
       font-size: 13px;
@@ -103,31 +102,37 @@
 </head>
 <body>
   <div class="launcher-card">
-    <div class="eyebrow">Google Chrome PC Launcher</div>
+    <div class="eyebrow">Standalone Browser Launcher</div>
     <h1>Elderglen: Shattered Realms —— Online World</h1>
     <div class="subtitle">v1.2.0 (Build 3) · Elderglen Interactive</div>
     <p>
-      Launch straight into synchronized 3D realms with Spirit-Kin companions, emotes, color-coded combat hit splats, and offline story mode.
+      Click below to connect directly to synchronized 3D realms, Spirit-Kin companions, Guilds &amp; Shared Vaults, and Offline Story Weaver.
     </p>
     <div class="btn-group">
-      <button class="btn btn-primary" onclick="launchGame()">Play Now in Chrome</button>
-      <button class="btn btn-secondary" onclick="showInstallTip()">Desktop App Install Guide</button>
+      <a id="launchLink" class="btn btn-primary" href="__ELDERGLEN_LIVE_ORIGIN__/#play">Launch Live Game Now</a>
+      <button class="btn btn-secondary" onclick="showInstallTip()">Desktop &amp; Mobile App Install Steps</button>
     </div>
     <div id="pwaTip" class="notice">
-      Launch the game in Chrome, then click the Install icon on the right side of the Chrome address bar to run as a standalone desktop window.
+      After launching in Chrome (PC/Android), click <strong>Install App</strong> on the Download portal or Chrome's install button to pin Elderglen as a standalone offline-ready app. On iPhone/iPad Safari, tap <strong>Share -&gt; Add to Home Screen</strong>.
     </div>
     <div class="footer-meta">
-      com.elderglen.shatteredrealms · v1.2.0 · Privacy-Shielded Build
+      com.elderglen.shatteredrealms · v1.2.0
     </div>
   </div>
 
   <script>
-    function launchGame() {
-      const origin = window.location.origin ? window.location.origin : '';
-      window.location.href = origin + '/#play';
-    }
+    (function () {
+      var injectedOrigin = '__ELDERGLEN_LIVE_ORIGIN__';
+      var resolvedOrigin = injectedOrigin.indexOf('http') === 0
+        ? injectedOrigin
+        : (window.location.origin && window.location.origin.indexOf('http') === 0
+            ? window.location.origin
+            : 'https://ais-pre-w4uhqbi3lg7dszb7o4cec7-369890143885.us-east1.run.app');
+      var link = document.getElementById('launchLink');
+      if (link) link.href = resolvedOrigin + '/#play';
+    })();
     function showInstallTip() {
-      const el = document.getElementById('pwaTip');
+      var el = document.getElementById('pwaTip');
       if (el) el.style.display = 'block';
     }
   </script>
