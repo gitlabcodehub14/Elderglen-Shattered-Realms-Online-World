@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Smartphone, Apple, Monitor, Play, FileCode, FolderArchive } from 'lucide-react';
+import { Download, Smartphone, Apple, Play, FolderArchive, Sparkles } from 'lucide-react';
 import { VERSION_NAME, VERSION_CODE } from '../../version';
 import { AgeVerificationModal } from '../AgeVerificationModal';
 import { PWAInstallButton } from '../PWAInstallBanner';
@@ -19,34 +19,35 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
           Release v{VERSION_NAME} · Build {VERSION_CODE}
         </div>
         <h1 className="text-[clamp(2rem,3.5vw,2.75rem)] font-extrabold text-white font-display tracking-tight leading-tight">
-          Install App &amp; Android APKs
+          Install App &amp; Developer Kits
         </h1>
         <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-          Install Elderglen directly as a standalone offline-capable app on Chrome, Android, and iPhone/iPad, or download standalone Android APK packages.
+          Install Elderglen instantly as a native standalone app on Android, PC, and iPhone/iPad, or download compilable source kits.
         </p>
       </div>
 
       {/* Platform Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Chrome / PC & Universal App Install */}
+        {/* Android & PC Direct PWA Install (Recommended) */}
         <div className="pro-surface-accent rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <Monitor className="w-6 h-6 text-amber-400 shrink-0" />
+                <Smartphone className="w-6 h-6 text-emerald-400 shrink-0" />
                 <div>
-                  <h2 className="text-lg font-bold text-white">Standalone App (PC &amp; Mobile)</h2>
-                  <div className="text-xs text-amber-300/90 font-mono-num uppercase">
-                    Instant Install · Fullscreen WebGL + Offline Cache
+                  <h2 className="text-lg font-bold text-white">Android &amp; PC Standalone App</h2>
+                  <div className="text-xs text-emerald-300 font-mono-num uppercase flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Recommended (Zero Install Errors)</span>
                   </div>
                 </div>
               </div>
               <span className="text-xs font-mono-num uppercase tracking-wider text-amber-400">
-                Recommended
+                1-Tap Install
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Install directly onto Windows, macOS, Android, or iOS without package errors, or grab the live-linked Chrome HTML launcher.
+              Because Android package installers require cryptographic studio certificates, installing via browser PWA is the official recommended method that installs instantly without parser errors.
             </p>
           </div>
 
@@ -54,24 +55,16 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
             <PWAInstallButton
               alwaysShowGuide
               label="Install App Now"
-              className="flex-1 min-h-[46px] px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="flex-1 min-h-[46px] px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-lg"
             />
             <button
               type="button"
               onClick={onPlayNow}
-              className="min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white border border-white/15 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="min-h-[46px] px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <Play className="w-4 h-4 fill-current text-amber-400 shrink-0" />
-              <span>Play Now</span>
+              <Play className="w-4 h-4 fill-current shrink-0" />
+              <span>Play in Browser</span>
             </button>
-            <a
-              href="/downloads/elderglen-chrome-web-app.html"
-              download="elderglen-chrome-web-app.html"
-              className="min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-white/15 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <FileCode className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>Launcher (.html)</span>
-            </a>
           </div>
         </div>
 
@@ -84,7 +77,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
                 <div>
                   <h2 className="text-lg font-bold text-white">Apple iOS &amp; iPadOS</h2>
                   <div className="text-xs text-slate-400 font-mono-num uppercase">
-                    Home Screen App + Xcode SwiftUI Kit (.zip)
+                    Safari Home Screen App + Xcode Kit (.zip)
                   </div>
                 </div>
               </div>
@@ -93,7 +86,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Players can add directly from iOS Safari with zero signing issues. Developers can download the SwiftUI + WKWebView Xcode kit.
+              Open in Safari and tap Share -&gt; Add to Home Screen for full-screen play. Developers can download the Xcode SwiftUI project kit.
             </p>
           </div>
 
@@ -116,9 +109,9 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               <div className="flex items-center gap-3">
                 <Smartphone className="w-6 h-6 text-emerald-400 shrink-0" />
                 <div>
-                  <h2 className="text-lg font-bold text-white">Android · Citadel Edition</h2>
+                  <h2 className="text-lg font-bold text-white">Android APK · Citadel (PG-13)</h2>
                   <div className="text-xs text-slate-400 font-mono-num uppercase">
-                    Standalone Android APK (.apk)
+                    Direct Android APK Package (.apk)
                   </div>
                 </div>
               </div>
@@ -127,7 +120,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Standalone Android APK package with standard Citadel graphics, dialog, and WebGL gameplay engine.
+              Download the standalone Android APK package for Citadel Edition with standard heroics and WebGL gameplay.
             </p>
           </div>
 
@@ -150,9 +143,9 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               <div className="flex items-center gap-3">
                 <Smartphone className="w-6 h-6 text-rose-400 shrink-0" />
                 <div>
-                  <h2 className="text-lg font-bold text-white">Android · Frontier Edition</h2>
+                  <h2 className="text-lg font-bold text-white">Android APK · Frontier (18+)</h2>
                   <div className="text-xs text-slate-400 font-mono-num uppercase">
-                    Mature Shaders &amp; Uncensored APK (.apk)
+                    Direct Android APK Package (.apk)
                   </div>
                 </div>
               </div>
@@ -161,7 +154,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Identical gameplay engine paired with dark fantasy combat shaders and mature lore. Requires 18+ age verification.
+              Standalone Android APK package configured with dark fantasy shaders and mature dialogue. Requires 18+ verification.
             </p>
           </div>
 
@@ -181,11 +174,10 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
       {/* Honest Install Guidance */}
       <div className="pro-surface rounded-xl p-5 text-xs sm:text-sm text-slate-300 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <span>
-          <strong className="text-white">Android:</strong> Enable unknown apps in your browser settings to install APKs.{' '}
-          <strong className="text-white ml-2">iOS:</strong> Use Safari Add to Home Screen.
+          <strong className="text-white">Quickest Install:</strong> Use <strong className="text-emerald-400">Install App Now</strong> for zero-error native home screen installation on Android and PC.
         </span>
         <span className="font-mono-num text-amber-300/90 shrink-0">
-          Standalone Mode Enabled · Offline Ready
+          Standalone PWA · Offline Ready
         </span>
       </div>
 
