@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { MinimapOverlay } from './MinimapOverlay';
 import {
   Backpack,
   CloudFog,
@@ -92,6 +93,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 }) => {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState('');
+  const [showMinimap, setShowMinimap] = useState(false);
   const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0 });
   const joyOriginRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -389,7 +391,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           </div>
 
           {/* Mini Radar */}
-          <div className="hidden sm:block relative w-28 h-28 rounded-full bg-[#0b111a]/88 border border-slate-800 overflow-hidden shadow-lg">
+          <div
+            onClick={() => setShowMinimap(true)}
+            className="hidden sm:block relative w-28 h-28 rounded-full bg-[#0b111a]/88 border border-slate-800 overflow-hidden shadow-lg cursor-pointer hover:border-amber-500/50 transition-colors group"
+            title="Click to open full Minimap & Landmark Radar"
+          >
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="w-2 h-2 rounded-full bg-white" />
             </div>
@@ -419,6 +425,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 />
               );
             })}
+            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[10px] font-bold text-amber-300 uppercase tracking-wider">
+              Expand Map
+            </div>
           </div>
         </div>
       </div>
@@ -610,6 +619,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           </button>
         </div>
       </div>
+      {showMinimap && <MinimapOverlay hud={hud} onClose={() => setShowMinimap(false)} />}
     </div>
   );
 };

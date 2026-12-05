@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Download, Smartphone, Apple, Play, FolderArchive, Sparkles } from 'lucide-react';
+import { Download, Smartphone, Apple, Play, FolderArchive, Sparkles, ExternalLink, Info } from 'lucide-react';
 import { VERSION_NAME, VERSION_CODE } from '../../version';
-import { AgeVerificationModal } from '../AgeVerificationModal';
+import { handleSafeDownloadClick, type DownloadMethod } from '../../utils/safeDownload';
 import { PWAInstallButton } from '../PWAInstallBanner';
 
 interface DownloadsPageProps {
@@ -9,7 +9,7 @@ interface DownloadsPageProps {
 }
 
 export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
-  const [showAgeModal, setShowAgeModal] = useState(false);
+  const [downloadedApk, setDownloadedApk] = useState<{ filename: string; method: DownloadMethod } | null>(null);
 
   return (
     <div className="py-12 lg:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
@@ -25,6 +25,36 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
           Install Elderglen instantly as a native standalone app on Android, PC, and iPhone/iPad, or download compilable source kits.
         </p>
       </div>
+
+      {downloadedApk && (
+        <div
+          className={`rounded-xl border p-4 sm:p-5 text-xs sm:text-sm flex items-start gap-3 ${
+            downloadedApk.method === 'fallback-blob'
+              ? 'border-amber-500/50 bg-amber-950/40 text-amber-100'
+              : 'border-emerald-500/40 bg-emerald-950/40 text-emerald-100'
+          }`}
+        >
+          <Info
+            className={`w-5 h-5 shrink-0 mt-0.5 ${
+              downloadedApk.method === 'fallback-blob' ? 'text-amber-400' : 'text-emerald-400'
+            }`}
+          />
+          <div className="space-y-1">
+            <div className="font-bold text-white">
+              Saved {downloadedApk.filename} to your Downloads folder
+            </div>
+            {downloadedApk.method === 'fallback-blob' ? (
+              <p className="text-amber-100/90 leading-relaxed">
+                Chrome saved a sandboxed fallback copy because preview cookies are blocked inside this frame. <strong>Do not tap &ldquo;Open&rdquo; on Chrome&apos;s popup</strong> (Chrome blob links hang Android Package Installer at &ldquo;Preparing&rdquo;). Open your phone&apos;s <strong>Files / Downloads</strong> app and tap <span className="font-mono-num">{downloadedApk.filename}</span> directly, or use <strong>Direct Link (New Tab)</strong>.
+              </p>
+            ) : (
+              <p className="text-emerald-100/90 leading-relaxed">
+                Downloading directly over HTTPS. When finished, open it from your phone&apos;s <strong>Files / Downloads</strong> app (or tap Install).
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Platform Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -47,7 +77,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Because Android package installers require cryptographic studio certificates, installing via browser PWA is the official recommended method that installs instantly without parser errors.
+              Install Elderglen directly from Chrome/Edge as a native home-screen app, or download one of our cryptographically signed Android `.apk` installers below.
             </p>
           </div>
 
@@ -68,7 +98,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
           </div>
         </div>
 
-        {/* Apple iOS & Xcode Source Kit */}
+        {/* Apple iOS WebClip & Xcode Source Kit */}
         <div className="pro-surface rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -77,24 +107,46 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
                 <div>
                   <h2 className="text-lg font-bold text-white">Apple iOS &amp; iPadOS</h2>
                   <div className="text-xs text-slate-400 font-mono-num uppercase">
-                    Safari Home Screen App + Xcode Kit (.zip)
+                    Web Clip Profile (.mobileconfig) + Xcode Kit (.zip)
                   </div>
                 </div>
               </div>
               <span className="text-xs font-mono-num uppercase tracking-wider text-sky-300">
-                iOS 15+
+                iOS 15+ · v{VERSION_NAME}
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Open in Safari and tap Share -&gt; Add to Home Screen for full-screen play. Developers can download the Xcode SwiftUI project kit.
+              Install the direct iOS Web Clip profile (or tap Safari Share -&gt; Add to Home Screen) for full-screen play, or download the updated v{VERSION_NAME} Xcode SwiftUI project with AppIcons.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-white/[0.08]">
             <a
+              href="/downloads/elderglen-ios-webclip.mobileconfig"
+              download="elderglen-ios-webclip.mobileconfig"
+              onClick={(e) =>
+                handleSafeDownloadClick(
+                  e,
+                  '/downloads/elderglen-ios-webclip.mobileconfig',
+                  'elderglen-ios-webclip.mobileconfig'
+                )
+              }
+              className="flex-1 min-h-[46px] px-4 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Download className="w-4 h-4 shrink-0" />
+              <span>iOS Web Clip (.mobileconfig)</span>
+            </a>
+            <a
               href="/downloads/elderglen-ios-xcode-kit.zip"
               download="elderglen-ios-xcode-kit.zip"
-              className="flex-1 min-h-[46px] px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/35 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              onClick={(e) =>
+                handleSafeDownloadClick(
+                  e,
+                  '/downloads/elderglen-ios-xcode-kit.zip',
+                  'elderglen-ios-xcode-kit.zip'
+                )
+              }
+              className="flex-1 min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/35 font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <FolderArchive className="w-4 h-4 shrink-0" />
               <span>Xcode iOS Kit (.zip)</span>
@@ -111,7 +163,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
                 <div>
                   <h2 className="text-lg font-bold text-white">Android APK · Citadel (PG-13)</h2>
                   <div className="text-xs text-slate-400 font-mono-num uppercase">
-                    Direct Android APK Package (.apk)
+                    Signed Release APK (v1/v2/v3) · v{VERSION_NAME}
                   </div>
                 </div>
               </div>
@@ -120,18 +172,39 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Download the standalone Android APK package for Citadel Edition with standard heroics and WebGL gameplay.
+              Compiled with aapt2, zip-aligned, and cryptographically signed Android APK package for Citadel Edition with standard heroics and WebGL gameplay.
             </p>
           </div>
 
-          <div className="pt-4 border-t border-white/[0.08]">
+          <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row gap-2.5">
             <a
               href="/downloads/elderglen-shattered-realms-online-world-pg13.apk"
               download="elderglen-shattered-realms-online-world-pg13.apk"
-              className="w-full min-h-[46px] px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/35 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              onClick={(e) =>
+                handleSafeDownloadClick(
+                  e,
+                  '/downloads/elderglen-shattered-realms-online-world-pg13.apk',
+                  'elderglen-shattered-realms-online-world-pg13.apk',
+                  (method) =>
+                    setDownloadedApk({
+                      filename: 'elderglen-shattered-realms-online-world-pg13.apk',
+                      method,
+                    })
+                )
+              }
+              className="flex-1 min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/35 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4 shrink-0" />
-              <span>Download Citadel APK (.apk)</span>
+              <span>Download Citadel APK</span>
+            </a>
+            <a
+              href="/downloads/elderglen-shattered-realms-online-world-pg13.apk"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white border border-white/15 font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              <span>Direct Link (New Tab)</span>
             </a>
           </div>
         </div>
@@ -145,7 +218,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
                 <div>
                   <h2 className="text-lg font-bold text-white">Android APK · Frontier (18+)</h2>
                   <div className="text-xs text-slate-400 font-mono-num uppercase">
-                    Direct Android APK Package (.apk)
+                    Signed Release APK (v1/v2/v3) · v{VERSION_NAME}
                   </div>
                 </div>
               </div>
@@ -154,19 +227,40 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Standalone Android APK package configured with dark fantasy shaders and mature dialogue. Requires 18+ verification.
+              Compiled with aapt2, zip-aligned, and cryptographically signed Android APK configured with dark fantasy shaders and mature dialogue for adults 18+.
             </p>
           </div>
 
-          <div className="pt-4 border-t border-white/[0.08]">
-            <button
-              type="button"
-              onClick={() => setShowAgeModal(true)}
-              className="w-full min-h-[46px] px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-500/35 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row gap-2.5">
+            <a
+              href="/downloads/elderglen-shattered-realms-online-world-18plus.apk"
+              download="elderglen-shattered-realms-online-world-18plus.apk"
+              onClick={(e) =>
+                handleSafeDownloadClick(
+                  e,
+                  '/downloads/elderglen-shattered-realms-online-world-18plus.apk',
+                  'elderglen-shattered-realms-online-world-18plus.apk',
+                  (method) =>
+                    setDownloadedApk({
+                      filename: 'elderglen-shattered-realms-online-world-18plus.apk',
+                      method,
+                    })
+                )
+              }
+              className="flex-1 min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-500/35 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4 shrink-0" />
               <span>Download Frontier APK (18+)</span>
-            </button>
+            </a>
+            <a
+              href="/downloads/elderglen-shattered-realms-online-world-18plus.apk"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white border border-white/15 font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              <span>Direct Link (New Tab)</span>
+            </a>
           </div>
         </div>
       </div>
@@ -174,26 +268,12 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
       {/* Honest Install Guidance */}
       <div className="pro-surface rounded-xl p-5 text-xs sm:text-sm text-slate-300 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <span>
-          <strong className="text-white">Quickest Install:</strong> Use <strong className="text-emerald-400">Install App Now</strong> for zero-error native home screen installation on Android and PC.
+          <strong className="text-white">Android Tip:</strong> Use <strong>Direct Link (New Tab)</strong> for a direct HTTPS download, or open your saved <span className="font-mono-num">.apk</span> from your phone&apos;s <strong>Files / Downloads</strong> app (instead of tapping &ldquo;Open&rdquo; on Chrome&apos;s popup).
         </span>
         <span className="font-mono-num text-amber-300/90 shrink-0">
-          Standalone PWA · Offline Ready
+          v{VERSION_NAME} (Build {VERSION_CODE})
         </span>
       </div>
-
-      {showAgeModal && (
-        <AgeVerificationModal
-          onClose={() => setShowAgeModal(false)}
-          onSelectPg13Instead={() => {
-            const link = document.createElement('a');
-            link.href = '/downloads/elderglen-shattered-realms-online-world-pg13.apk';
-            link.download = 'elderglen-shattered-realms-online-world-pg13.apk';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-          }}
-        />
-      )}
     </div>
   );
 };

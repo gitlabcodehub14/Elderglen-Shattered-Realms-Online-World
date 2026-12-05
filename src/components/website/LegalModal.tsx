@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FileText, Download, X, ShieldCheck } from 'lucide-react';
 import { APP_NAME, VERSION_NAME } from '../../version';
+import { handleSafeDownloadClick } from '../../utils/safeDownload';
 
 export type LegalDocKey =
   | 'PRIVACY_POLICY.md'
@@ -70,6 +71,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
             <a
               href="/downloads/Legal.zip"
               download="Legal.zip"
+              onClick={(e) => handleSafeDownloadClick(e, '/downloads/Legal.zip', 'Legal.zip')}
               className="min-h-[38px] px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />

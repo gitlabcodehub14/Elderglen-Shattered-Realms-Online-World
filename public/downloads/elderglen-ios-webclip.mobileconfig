@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>PayloadContent</key>
+    <array>
+        <dict>
+            <key>FullScreen</key>
+            <true/>
+            <key>Icon</key>
+            <data>
+            iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAATZElEQVR4nO3d+W8U5x3H8fwBvdLW+LbBhMuAw22OYMAmgQaMuWycggHfN1cIEAeXcAQH22sDCZA04U64whFCQu4EbCBVWqWtepcmqI0qtVKkVqq4AtLT+c561juz88w8zzOz9hzfH94SAntmLL00+ozXeB/4fmw6sa04paFyP7BafHjDInqQtwRtww37oVmJemUw9yNtSbQeFurHyWaN4CtFXYxuI9lLNa5PqFFs9R1FHkDMiNkrmO0DjZgRs42YYwQx2wMaMSNmB9yZ7QGNmBGzgzBbA42YEbPDMIuDRsyI2YGYxUAjZsTskAdA66ARM2J2MGY+0IgZMTt0ZvCDRsyI2QWY2UAjZsTsEsx9+o42AY2YEbOLMMcagkbMiNnhD4BazHTQiBkxu+zOTAeNmBGzSzFHgkbMiNnFmNWgETNidjnmbtCIGTF7AHMQNGJGzDZi7qnvZpiARsyI2d13Zrl+MmjEjJi9gTkEGjEjZi9glkEjZsTsFczWQSNmX2Pu7QdALWZroBEzM+Y+g7PkvITZaXdma6ARM9edOXHqEpIkhZiji1kMNGLmwhw/JpekzK6Vgz8j5uhh5geNmLkww8xQMMvl1pI+Q7IQc5Qw84FGzNwPgDAzwjFDSdOWIOYoYWYHjZhtwUxHjZjtwMwGGjFzY1ZNjVz9uqcHYrYLszloxMyNGTLDDKVKIWZ7Mcf2G2MAGjELYQ5NDRPMqbl10vQoQsw2YqaDRsxCmENTQwM48HKDXDhmpdghUxCzTZj1QSNmWzFD97/eLqfFzIQaMTNjjgSNmIUwh6aGDuarHzeS+//YKgd/1gNNnR6ImQuzGjRiFsYsvxqog7lgzWpy/++bVcHf6aGOHzsHMVvEHBcCjZiFMctTg/Lwd+XDBnL/xiZVV6W/0wOtmh6ImQtzXFgPIGZxzEZTI7BnLbn/VaNugb1r6dMDMQvdmXVAI2a7pob8IPhlg2G0u3QCTA/ELIQ5Li0EGjHbOjXee4rc+9sGw+BjqNMjfUrUMcd4EHMXaMTMG7xkTcNcsGoFuffXdUzBx9JQ452ZH7MuaMRsjhl+uIj2CuCVi6vJvb88yRR8LA10UnYRYubEHAEaMZtjhh8qomEO7Jbuzn9ezVVg90qT6YGYdSHrYFaBRszmmGlTQ3kF8N4fVwpFA506pw4xM96ZVaARMxtmvamhYL5yQQL9h3qh4HP1MEPJ8vRAzCyYZdCImQ1z/NjIb9EpmAtW1pJ7v6+xVMHKSMxKCePyEDMDZn7QPsWst5vDf9Co83w1+fZ3VZa6Ih1DD7NSXPpUxGyCmQ+0TzHrTY1wzK3tEubfVthSQDoWDXRy9lJfYWZ5ABQH7WPM2qmh/RHQb39TZms00Krp4XHMIndmdtA+xqydGlrMnWclhL8utjU4pj7oejl5eiBmQdA+xqydGlrM+fXS9v1iWVQqWKGdHvWh5OmBmAVAI2YqZvnufHo5+fZXRVGp80yxLmaoLwU1YobGUkD7HHP41NDD3NpaSr795WLmrh6ZK8fzOa2tZbqYleKGTkXMGsz6oH2OOfzVQNr/Abz7eSFXO5/OkeP9PBpmJS9gFv1uhh7mSNCIOTQ1aJg7Ty4md39RwNyVQ7PJzg3ZcvBnns/tPLWEilmZHm7GbOedORI0Yg5NDRrm/NoKcvezhVzt3DBNFe/nF9RVUEEr0wMxa0EjZlPMUMcJaQpcm8/cjbdySfv6qarg73iO0Smd0wg0E2qfYA6CRsyhqWGEuXXHUnL3ah5Xp5pzSPu6LFXwd7zHgXMbgU7OWYqY9UH7EzO8GmiEWX4Q7Mzl6qs3fyIBnqwb/Bvv8czu0omZeY7HbPcDoLb4/irQ/sQMU8MMc8frC8jdjllcnXpemhhPPaIb/Bvv8eAazKfHNF9jDgPtT8zdU4OOOb+mlNy5/BOuvjr7KGlfO8kw+Bje4xbUlrFND4dhjvbMUDB3gfYv5uDUoGOW785H55I7nz7G1cnt0rR4coJh8DG8x4VroYLOC5aYOddXmOP6c4D2Mubg1DDG3LK9kNz5ZDp37U+OZ0rk2K3bn6BiVoqH6eFDzIagvYwZMsMM3fk4m7vOfdJOXpPJFHysyDmMMCv5ETMVtNcxw6/cMp0ahx4ndz6ayl376nFciZyj49AsQ8xQSs4yzz8AMoH2Omb4hYhmmPOrlpM7H0zmrnOPtI9Xj+EKPkfkXAXVxYag5ekxTDs93H9nNsIcAdrrmOE3e7JMjcsHZpA770/irn3VaKFEztUhXaMZ6L55K3yFWQXaD5hZpkbLlvnk9nsTuOt8YSxpXzlKKPhckXO2bl1giBkKTg/3Y6ZtZl3QfsAMv1Cc5e58+2KmUO0rRlpK9LxGmJUSx8/1BWYZtB8ws+xmeWq8kk1uvzOGuy+PjiZtKx62FBxD5NxwzUaYlWBPe+0BkB+0BzCzTo38yiJy++1RQp3cJKGsz7AUHEP0/AVVSw0xK9PD65iNQXsEM+vUuPzyFHL7wgjuvjwsYa4bbktwLJFruPzzKYaYoX5SSeHTw+EzQwQzHbRHMLNOjZZNueT2+eFCnWgcJmG0JziW6HW0PjvHELNS/LBsx2Pm2czmoD2CmXVqyA+Cbw4V6m8Hh5K22nRbg2OKXo8ZZihl+jLPYo7vP04D2oeYL++dSG6dGyLUiWeGkLYae4Njil7P5X0TDTHzo3YXZjVoD2FmnRr55YvJrbODhGurGRyVrFxTQeUSQ8zs08P5D4BazN2gPYSZ9dVA6NKL48it0w8J1dEykLRVD4pKcGzR67q8J9MUs5JT7sx2YQ6C9hhm1qnRvHEGufVGmnBtVQOimpVra2mcaQ56Lm16uBczBbR7MbNODejWqb7CdeyQQFc+FNXgHFau0QyzUsLw7F7DbMdmVvVQBGh/YL60eyS5dSJFuLbK/j2SlWu8tHuUKWY1avdj1oB2L2aeqZFfVkhuHU8UrqMplbRVpPVIcC4r11pQ/oQpZih1+nJPYA4D7W7MrK8GynfnnRnk5rF44drK+/VoVq4VvlYzzEpJ4+e56rsZepi7QLsbM8/UaH56Grn5eqxw1/fEk0B5ao8G57RyzS0NOaaYw6eHmzEn8IB2ImaeqQHdPBpjqeNrk0igLKVHg3NavW5W0DA93IyZGbRTMfNMjU8DQ8jNIz8U7vruGBIoTe6V4NxWrv2S9LWzoV5JkibMc9VmDsfMBNqpmHmmxsKSfHLz8A8sdXyNNDdKk3olOLfV6y8oW2SKWSlheI5rMHOBdipmnlcD5btzywBy8+D3hLu+80ESKEno1eAarHwNl1oGMmFWctPMYALtZMw8u7l53SPk5oHvWOr4qj4kUBzfq8E1WP06WtZPZsIMpT663HWYqaCdjJkX9A4J9P8OfNdSxyRMrcUJvRpcg9WvozkCtD5mNtDOw6wL2umYRSbHR82DyH8OPCjcH9t/TJqLk3o1uAYrX8NHLYOZMZtPDmc8AJqCdgtmrofCOXVkQUkB+eZgjKUOr04iz5ek9EpwbqvXv7CskBmz8UOhczGrQLsJs1zKCJJg9m27sDevfLclg/z7YLxwv9mZSJpK+vVKcG4r1w5fOyvmZMNv2zlzZkSAdiNmJeqe1nl74X8eSrbU/jVp5LmS/j0anNPqdbNiNt7Nzscsg3YzZig2XWd6UN78ffP6GeQfh9OE+3xXf7K1ZECPBue0cs1bNsxkwmw8NdyBORK0yzDHdJUwbo4pZqVzrZnkxuGBwm0uHdyjWbnWc4HxzJiTJ8x3PeaEhzLDQLsUs1JydpEpZiivdAm5fiRduDNb0smm0p4JzmXlWueWFTFhpk8NZz8AajF3g3Y55hhlepiCDr7N8KlAFvnzkQzhGkuH9UhWrvFUWxYTZvrUcNeduRu0BzDHpIyUi02faopZ6Q9HRwt3YusI8kxZRlSDc1i5Rj9iNgDtPsxK+tNDjRl++/2Gp+eT3x7NFK6hbGRUs3JtTzcssDA13Is5YYAuaPdiVjLDrHS0bQb54rVJQh3dlkk2lI2OSnBs4etqn8l8d/YaZh3Q7scMxYWmBx0zNKusmPzytSnCrSsfG5WsXNPs8hK2qZGhnRruewDUYtaA9gbm7umx1BCz0v72XPLZ6zlC7XhqEllbPt7W4Jii13Ng5xzBqeENzGGgvYVZi9rsLYWvvD5TqHN7ppM15RNtDY4pej12Y3bLzNCA9ibmmNTg9DDDDK1qWEIuHZst1LZ1U8mq8kdsCY4leh2rn2H7nrN6angLszBoN2BWShiXx4R6785F5OPjc7k7uXc2WVkxxZbgWCLXsHfXIoFXA72HWQi0mzArwfQwAz2jvJJ8cHyhUM+ue4zUV0yzFBxD9PwzK6o4p4Y3MXODdiNmeXoMZZseu3YVkYsnCrk7um8Bqa3IsRQcQ+Tcu3YvNcWcppoa3nkA1JbIA9qtmJUSM9mmx4UTRUJVVz5mKdHzsmDunhrevTMn8oB2O+Y+XZlOj7x6UrWxkrx5spi7lucXksrKmULB54qcs2qj8dRIU00N72NmAu0VzH1SR8kZYVba8UIlOX2ynLvyyseFEjlXs3SNZpjTQq8G+gOzKWivYYbihk4zxAzllNeRk6equdu+YzEprcrlCj5H5Fw5lfWmmBPl3ewfzIagvYhZKTlnKRWz0rYX6smxUyu4K6nK40rkHM+9SP+h/TTV1PAXZipoL2NWTQ/qG78HO/LGGu42NxeT5VXzmIKPFTmHGebg1PD2dzOYQfsBc2h6mIBe3riGHDy9jrulVQuZEjn28p/pg05jnBpevTPrgvYLZqXEzLkmqFeQxj3rySunG7iqa1hGllQXGAYfw3tcuBYzzMFv0fkTswq03zD36RsM3tSdhhnKqlhDXjrzM652vPoU+Wl1oWHwMbzHnVIZeXdOY9zNfsCcOGB8ELRfMUPxutND/fbCG/Y2kj1ntnJV2VBOCqt/qhv8G+/x4BqMMBtNDb9glkH7GbOSenrovwH8rrNNXG3dv5EU1BTpBv/GezwzzNSp4SPMDKC9j1k9PfQxQ4s2bSRtZ1u4Kn2mhuTXLFMFf8d7nMJNjYaYqVPDZ5gTBxqC9g9meXoMm2YIGt5JatW+JtJyrp25xgPbyIKaYlXwdzzHWL2vyRAzbWr4aWYomA1A+wuzGWrlrdEmVq4nTede4GpebZkq3s+fVLUBMTNipoD2J+ZgoyOmh/adWGtfCpBtb77EXE1gE8mrrZCDP/N8bp10LiPMelPDz5h1QPsbc2xXNMxKm8+/ylVubZUc7+cZYU6bF/lqoN8xa0AjZiWYHkZv/p73bBNpPH+IubK25+R4Pidvc5Mh5oipgZjDQTsbc0wPYlaC6WGEuuzlvaThrdeiUtnL+wwxa6cG3plVoJ2NuSfvzBGop9NRj6vaSNa9dTIqZVY3ImYBzPygfYQ5OD2y9UF3/Ub8ZT/fT568cMbW4Jg0zNqpgZitgPYZ5th+wZLGz9PFrLTqwnlbM8Ic/mogYrYC2qeYlULTQ+ddWGds2U3q3n7HluBYNMypjxYjZltA+xwzJE8Pg/fJXvTKMVL99vuWgmPQMKumBmK2ABoxq6cHBfSo6i2k4p1PLDVaOgYNc/LE+XhnZijJEDRi1p8eFNTzXz1DSt7pEAo+l4ZZmRqI2RwzHTRipmY0PZZdvCYUDbPyaiBiZsOsDxoxG5YwnLanV5Ksra+SJe9+ztWUbfupmGE3I2Z2zJGgEbNJY+RSpy+PwKw0a/9FUvjuF0zBx9Iwy1MDMXNhVoNGzEyYlWhvN5xR00Ty3/sdUw/XPK+LWZ4aiJkbczdoxMyFOU4qOD30fz/GYwc+JvPf+5Nh8DE0zNamhn8xJw2cIIFGzFyYFdBQ0oR5VNRz3r9uGA0zfIsOMYthjgCNmNkxy6UpezoS9LjnjpNZ79/QDf5NDzPsZsQsjjlpUBhoxMyPGYJ3YqXdpbMOXiMzPvhaVdaha7qYrU0NxAyYQ6ARsxhmpWTK9EivDZDpH/xLFfydvVMDMSuYZdBe/OF8ux8AjTArwc8p6/3v7AmHfkWmffiNHPxZD3Nf4amBmMMxU0DjnZkXs3Z6aH/IaPJH/5WjT43piNkGzDqgETPrzNBFLW1gvZ9nztj+lhxiji5mDWjEbAVz+PQw+tkM61MDMdMwh4FGzHZgVmLBDCFmezF3gcYHQDsxw0/HwbffzDDzTw3EbIaZD7TH78w8D4BGmJXk6WHb1EDMLJjZQXscs113Zm3wyh9i7jnMbKARsxBm2vTgmxqImQezOWjELIxZ+Q+t8Aqg2KuBiJkXszFoxGwZs4ITZgbf1EDMIpjpoD3+3Qy7HwDNfgsozAz2qYGYRTHrg/b4nbmnMeMDYM9hjgTtcczRnhmIuXcxJ6tAI2bbNjNi7h3M3aARM2L2AOYgaI8/ACJm/2BOHjTRHLSbMeMDoL8wJw82AI0zAzG7DTMVNGJGzG7ErAsaMeNmdivmCNCIGTG7GTMFNGJGzO7EHALt9jszfjcDMYdAux0zPgAiZh3QiBkxux9zF2jEjJvZG5jZQSNmxOwCzGygHYYZHwARszhoh2HGzYyYxUEjZsTsMsx00D7DjJvZG5j1QSNmxOxSzJGgEbOtmPlBI2b7QDsMM343AzGLg3YYZnwARMzioBEzYvYIZuj/fGd3LnTa+R4AAAAASUVORK5CYII=
+            </data>
+            <key>IsRemovable</key>
+            <true/>
+            <key>Label</key>
+            <string>Elderglen</string>
+            <key>PayloadDescription</key>
+            <string>Installs Elderglen: Shattered Realms Online World v1.2.1 as a full-screen iOS Home Screen app.</string>
+            <key>PayloadDisplayName</key>
+            <string>Elderglen Web Clip (v1.2.1)</string>
+            <key>PayloadIdentifier</key>
+            <string>com.elderglen.shatteredrealms.webclip</string>
+            <key>PayloadType</key>
+            <string>com.apple.webClip.managed</string>
+            <key>PayloadUUID</key>
+            <string>8a3e4123-bb78-55eb-9335-537264cdb287</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>Precomposed</key>
+            <true/>
+            <key>URL</key>
+            <string>__ELDERGLEN_LIVE_ORIGIN__/#play</string>
+        </dict>
+    </array>
+    <key>PayloadDescription</key>
+    <string>Adds the standalone full-screen launcher for Elderglen: Shattered Realms —— Online World v1.2.1 (Build 4) to your iPhone or iPad Home Screen.</string>
+    <key>PayloadDisplayName</key>
+    <string>Elderglen Online World (iOS v1.2.1)</string>
+    <key>PayloadIdentifier</key>
+    <string>com.elderglen.shatteredrealms.ios</string>
+    <key>PayloadOrganization</key>
+    <string>Elderglen Interactive</string>
+    <key>PayloadRemovalDisallowed</key>
+    <false/>
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string>137436f3-faa8-5f09-b90d-429f2a71a759</string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+</dict>
+</plist>

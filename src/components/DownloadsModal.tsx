@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Download, Smartphone, Apple, Monitor, X } from 'lucide-react';
+import { Download, Smartphone, Apple, Monitor, X, ExternalLink, Info } from 'lucide-react';
 import { VERSION_NAME } from '../version';
-import { AgeVerificationModal } from './AgeVerificationModal';
+import { handleSafeDownloadClick, type DownloadMethod } from '../utils/safeDownload';
 import { PWAInstallButton } from './PWAInstallBanner';
 
 interface DownloadsModalProps {
@@ -33,22 +33,32 @@ const DOWNLOAD_ITEMS: DownloadItem[] = [
   {
     id: 'apk-pg13',
     platform: 'android',
-    title: 'Android APK · Citadel Edition',
+    title: 'Signed Android APK · Citadel',
     filename: 'elderglen-shattered-realms-online-world-pg13.apk',
     url: '/downloads/elderglen-shattered-realms-online-world-pg13.apk',
-    ratingLabel: 'PG-13',
+    ratingLabel: 'PG-13 · Signed',
     ratingColor: 'text-emerald-400',
-    description: 'Standalone Android APK package with standard Citadel graphics and WebGL gameplay engine.',
+    description: 'Compiled (aapt2) & signed (v1/v2/v3) Android APK package with standard Citadel graphics and WebGL gameplay.',
   },
   {
     id: 'apk-18plus',
     platform: 'android',
-    title: 'Android APK · Frontier Edition',
+    title: 'Signed Android APK · Frontier',
     filename: 'elderglen-shattered-realms-online-world-18plus.apk',
-    url: '/api/download/18plus-apk',
-    ratingLabel: '18+ Mature',
+    url: '/downloads/elderglen-shattered-realms-online-world-18plus.apk',
+    ratingLabel: '18+ · Signed',
     ratingColor: 'text-rose-400',
-    description: 'Identical mechanics paired with dark fantasy combat shaders and mature dialogue.',
+    description: 'Compiled (aapt2) & signed (v1/v2/v3) Android APK with dark fantasy combat shaders and mature dialogue.',
+  },
+  {
+    id: 'ios-webclip',
+    platform: 'ios',
+    title: 'Apple iOS Web Clip Profile',
+    filename: 'elderglen-ios-webclip.mobileconfig',
+    url: '/downloads/elderglen-ios-webclip.mobileconfig',
+    ratingLabel: 'iOS Instant',
+    ratingColor: 'text-sky-400',
+    description: 'Direct iPhone/iPad Home Screen Web Clip configuration profile for instant full-screen install.',
   },
   {
     id: 'kit-ios',
@@ -56,14 +66,14 @@ const DOWNLOAD_ITEMS: DownloadItem[] = [
     title: 'Apple iOS Xcode Project Kit',
     filename: 'elderglen-ios-xcode-kit.zip',
     url: '/downloads/elderglen-ios-xcode-kit.zip',
-    ratingLabel: 'iOS 15+',
-    ratingColor: 'text-sky-400',
-    description: 'SwiftUI + WKWebView Xcode project bundle for building signed iOS archives.',
+    ratingLabel: 'iOS 15+ · Xcode',
+    ratingColor: 'text-sky-300',
+    description: 'Updated SwiftUI + WKWebView Xcode project bundle with project.pbxproj and AppIcons.',
   },
 ];
 
 export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
-  const [showAgeModal, setShowAgeModal] = useState(false);
+  const [downloadedApk, setDownloadedApk] = useState<{ filename: string; method: DownloadMethod } | null>(null);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-5 pointer-events-auto backdrop-blur-sm animate-fade-in">
@@ -71,10 +81,10 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-white/10 bg-[#0b1019]">
           <div>
             <h2 className="text-lg font-bold text-white font-display">
-              Install App &amp; Android APKs
+              Install App &amp; Signed Android APKs
             </h2>
             <p className="text-xs text-slate-400 font-mono-num">
-              v{VERSION_NAME} · Direct PWA Install, Android APKs &amp; iOS Xcode Kit
+              v{VERSION_NAME} · Signed Android APKs, Apple iOS WebClip &amp; Xcode Kit
             </p>
           </div>
           <div className="flex items-center gap-2.5">
@@ -94,66 +104,98 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {DOWNLOAD_ITEMS.map((item) => (
+        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          {downloadedApk && (
             <div
-              key={item.id}
-              className="pro-surface rounded-xl p-5 flex flex-col justify-between gap-4"
+              className={`rounded-xl border p-3.5 text-xs flex items-start gap-2.5 ${
+                downloadedApk.method === 'fallback-blob'
+                  ? 'border-amber-500/50 bg-amber-950/40 text-amber-100'
+                  : 'border-emerald-500/40 bg-emerald-950/40 text-emerald-100'
+              }`}
             >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    {item.platform === 'android' && <Smartphone className="w-4 h-4 text-emerald-400 shrink-0" />}
-                    {item.platform === 'ios' && <Apple className="w-4 h-4 text-sky-400 shrink-0" />}
-                    {item.platform === 'pc' && <Monitor className="w-4 h-4 text-amber-400 shrink-0" />}
-                    <span className="text-sm font-bold text-white">{item.title}</span>
-                  </div>
-                  <span className={`text-xs font-mono-num uppercase ${item.ratingColor}`}>
-                    {item.ratingLabel}
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  {item.description}
-                </p>
+              <Info
+                className={`w-4 h-4 shrink-0 mt-0.5 ${
+                  downloadedApk.method === 'fallback-blob' ? 'text-amber-400' : 'text-emerald-400'
+                }`}
+              />
+              <div>
+                <span className="font-bold text-white">Saved {downloadedApk.filename}.</span>{' '}
+                {downloadedApk.method === 'fallback-blob' ? (
+                  <>
+                    Do <strong>not</strong> tap &ldquo;Open&rdquo; on Chrome&apos;s blob popup (it can freeze Package Installer at &ldquo;Preparing&rdquo;). Open your phone&apos;s <strong>Files / Downloads</strong> app and tap the <span className="font-mono-num">.apk</span> file there, or use <strong>Direct Link</strong>.
+                  </>
+                ) : (
+                  <>
+                    Once downloaded, open it from your phone&apos;s <strong>Files / Downloads</strong> app to install.
+                  </>
+                )}
               </div>
-
-              {item.id === 'apk-18plus' ? (
-                <button
-                  type="button"
-                  onClick={() => setShowAgeModal(true)}
-                  className="w-full min-h-[42px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-500/35 font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Download className="w-4 h-4 shrink-0" />
-                  <span>Verify 18+ &amp; Download</span>
-                </button>
-              ) : (
-                <a
-                  href={item.url}
-                  download={item.filename}
-                  className="w-full min-h-[42px] px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Download className="w-4 h-4 shrink-0" />
-                  <span>Download</span>
-                </a>
-              )}
             </div>
-          ))}
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {DOWNLOAD_ITEMS.map((item) => (
+              <div
+                key={item.id}
+                className="pro-surface rounded-xl p-5 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      {item.platform === 'android' && <Smartphone className="w-4 h-4 text-emerald-400 shrink-0" />}
+                      {item.platform === 'ios' && <Apple className="w-4 h-4 text-sky-400 shrink-0" />}
+                      {item.platform === 'pc' && <Monitor className="w-4 h-4 text-amber-400 shrink-0" />}
+                      <span className="text-sm font-bold text-white">{item.title}</span>
+                    </div>
+                    <span className={`text-xs font-mono-num uppercase ${item.ratingColor}`}>
+                      {item.ratingLabel}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <a
+                    href={item.url}
+                    download={item.filename}
+                    onClick={(e) =>
+                      handleSafeDownloadClick(
+                        e,
+                        item.url,
+                        item.filename,
+                        item.platform === 'android'
+                          ? (method) => setDownloadedApk({ filename: item.filename, method })
+                          : undefined
+                      )
+                    }
+                    className={`w-full min-h-[42px] px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer ${
+                      item.id === 'apk-18plus'
+                        ? 'bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-500/35'
+                        : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                    }`}
+                  >
+                    <Download className="w-4 h-4 shrink-0" />
+                    <span>{item.id === 'apk-18plus' ? 'Download 18+ APK' : 'Download'}</span>
+                  </a>
+                  {item.platform === 'android' && (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white border border-white/10 font-semibold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      <span>Direct Link (New Tab)</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-
-      {showAgeModal && (
-        <AgeVerificationModal
-          onClose={() => setShowAgeModal(false)}
-          onSelectPg13Instead={() => {
-            const link = document.createElement('a');
-            link.href = '/downloads/elderglen-shattered-realms-online-world-pg13.apk';
-            link.download = 'elderglen-shattered-realms-online-world-pg13.apk';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-          }}
-        />
-      )}
     </div>
   );
 };

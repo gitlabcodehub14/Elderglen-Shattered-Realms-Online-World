@@ -1,9 +1,9 @@
 {
   "name": "elderglen-shattered-realms-online-world",
   "private": true,
-  "version": "1.2.0",
-  "versionName": "1.2.0",
-  "versionCode": 3,
+  "version": "1.2.1",
+  "versionName": "1.2.1",
+  "versionCode": 4,
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",

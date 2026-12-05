@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { APP_NAME, VERSION_NAME } from '../../version';
+import { handleSafeDownloadClick } from '../../utils/safeDownload';
 import type { WebsiteTab } from './WebsiteNavbar';
 import { LegalModal, type LegalDocKey } from './LegalModal';
 
@@ -106,6 +107,7 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({ onSelectTab, onPla
           <a
             href="/downloads/Legal.zip"
             download="Legal.zip"
+            onClick={(e) => handleSafeDownloadClick(e, '/downloads/Legal.zip', 'Legal.zip')}
             className="text-sky-400 hover:text-sky-300 font-medium transition-colors"
           >
             Legal Bundle (.zip)

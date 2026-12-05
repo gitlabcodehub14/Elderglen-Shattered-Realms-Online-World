@@ -187,8 +187,40 @@ async function startServer() {
     return res.send(html);
   });
 
+  app.get('/downloads/elderglen-ios-webclip.mobileconfig', (req, res) => {
+    const configPath = path.join(downloadsPath, 'elderglen-ios-webclip.mobileconfig');
+    if (!fs.existsSync(configPath)) {
+      return res.status(404).send('Apple Web Clip profile not found.');
+    }
+    const protoHeader = (String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0] ?? 'https').trim();
+    const hostHeader = (String(req.headers['x-forwarded-host'] || req.get('host') || '').split(',')[0] ?? '').trim();
+    const resolvedOrigin = hostHeader
+      ? `${protoHeader}://${hostHeader}`
+      : 'https://ais-pre-w4uhqbi3lg7dszb7o4cec7-369890143885.us-east1.run.app';
+    const rawConfig = fs.readFileSync(configPath, 'utf-8');
+    const mobileconfig = rawConfig.replace(/__ELDERGLEN_LIVE_ORIGIN__/g, resolvedOrigin);
+    res.setHeader('Content-Type', 'application/x-apple-aspen-config');
+    res.setHeader('Content-Disposition', 'attachment; filename="elderglen-ios-webclip.mobileconfig"');
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    return res.send(mobileconfig);
+  });
+
   if (fs.existsSync(downloadsPath)) {
-    app.use('/downloads', express.static(downloadsPath));
+    app.use(
+      '/downloads',
+      express.static(downloadsPath, {
+        setHeaders: (res, filePath) => {
+          res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+          if (filePath.endsWith('.apk')) {
+            res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+            res.setHeader('Content-Disposition', `attachment; filename="${path.basename(filePath)}"`);
+          } else if (filePath.endsWith('.mobileconfig')) {
+            res.setHeader('Content-Type', 'application/x-apple-aspen-config');
+            res.setHeader('Content-Disposition', `attachment; filename="${path.basename(filePath)}"`);
+          }
+        },
+      })
+    );
   }
 
   app.get('/api/health', (_req, res) => {
@@ -197,8 +229,8 @@ async function startServer() {
     res.json({
       ok: true,
       service: 'Elderglen: Shattered Realms —— Online World',
-      versionName: '1.2.0',
-      versionCode: 3,
+      versionName: '1.2.1',
+      versionCode: 4,
       rooms: rooms.size,
       players: totalPlayers,
       hasGeminiAi: Boolean(ai),
@@ -208,9 +240,9 @@ async function startServer() {
   app.get('/api/version', (_req, res) => {
     res.json({
       appName: 'Elderglen: Shattered Realms —— Online World',
-      versionName: '1.2.0',
-      versionCode: 3,
-      buildDate: '2026-12-03',
+      versionName: '1.2.1',
+      versionCode: 4,
+      buildDate: '2026-12-04',
     });
   });
 
@@ -225,8 +257,8 @@ async function startServer() {
     res.json({
       ok: true,
       appName: 'Elderglen: Shattered Realms —— Online World',
-      versionName: '1.2.0',
-      versionCode: 3,
+      versionName: '1.2.1',
+      versionCode: 4,
       files: [
         {
           id: 'android-pg13',
@@ -236,27 +268,37 @@ async function startServer() {
           url: '/downloads/elderglen-shattered-realms-online-world-pg13.apk',
           rating: 'PG-13',
           sizeBytes: fileSize('elderglen-shattered-realms-online-world-pg13.apk'),
-          description: 'Standalone Android APK package with standard Citadel graphics, dialog, and WebGL engine.',
+          description: 'Compiled & signed (v1/v2/v3) Android APK package with standard Citadel graphics, dialog, and WebGL engine.',
         },
         {
           id: 'android-18plus',
           platform: 'Android',
           title: 'Android APK (18+ Frontier Edition)',
           filename: 'elderglen-shattered-realms-online-world-18plus.apk',
-          url: '/api/download/18plus-apk',
+          url: '/downloads/elderglen-shattered-realms-online-world-18plus.apk',
           rating: '18+',
           sizeBytes: fileSize('elderglen-shattered-realms-online-world-18plus.apk'),
-          description: 'Standalone Android APK package with mature frontier fantasy dialog, visuals, and shaders.',
+          description: 'Compiled & signed (v1/v2/v3) Android APK package with mature frontier fantasy dialog, visuals, and shaders.',
+        },
+        {
+          id: 'apple-ios-webclip',
+          platform: 'iOS / Apple',
+          title: 'Apple iOS Home Screen App Profile (.mobileconfig)',
+          filename: 'elderglen-ios-webclip.mobileconfig',
+          url: '/downloads/elderglen-ios-webclip.mobileconfig',
+          rating: 'Universal',
+          sizeBytes: fileSize('elderglen-ios-webclip.mobileconfig'),
+          description: 'Direct Apple iOS/iPadOS Web Clip configuration profile for instant full-screen installation without Xcode.',
         },
         {
           id: 'apple-ios-kit',
           platform: 'iOS / Apple',
-          title: 'Apple iOS Xcode Project Kit',
+          title: 'Apple iOS Xcode Project Kit (.zip)',
           filename: 'elderglen-ios-xcode-kit.zip',
           url: '/downloads/elderglen-ios-xcode-kit.zip',
           rating: 'Universal',
           sizeBytes: fileSize('elderglen-ios-xcode-kit.zip'),
-          description: 'SwiftUI + WKWebView project source and Info.plist for building signed iOS/iPadOS .ipa archives in Xcode.',
+          description: 'Updated v1.2.1 SwiftUI + WKWebView Xcode project with project.pbxproj, AppIcons, and Info.plist.',
         },
         {
           id: 'chrome-pc',
@@ -382,6 +424,8 @@ async function startServer() {
       return res.status(404).json({ ok: false, error: 'FILE_NOT_FOUND' });
     }
 
+    res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+    res.setHeader('Cache-Control', 'no-store');
     return res.download(apkPath, 'elderglen-shattered-realms-online-world-18plus.apk');
   };
   app.get('/api/download/18plus-kit', handleProtected18PlusDownload);

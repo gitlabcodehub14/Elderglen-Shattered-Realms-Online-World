@@ -603,6 +603,10 @@ export class WorldEngine {
     this.paused = paused;
   }
 
+  public resize(): void {
+    this.onResizeBound();
+  }
+
   public cycleWeather(explicitWeather?: WeatherState): WeatherState {
     const next = explicitWeather ?? rollNextWeather(this.weather);
     this.applyWeatherState(next, true);

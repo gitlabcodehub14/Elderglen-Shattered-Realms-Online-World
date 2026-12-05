@@ -3,6 +3,27 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
 import './index.css';
 
-registerSW({ immediate: true });
-
+// Mount React application immediately without blocking on service worker registration
 createRoot(document.getElementById('root')!).render(<App />);
+
+// Safely register PWA service worker after window load to prevent stalling the initial bundle parse or WebGL setup
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    try {
+      registerSW({
+        immediate: false,
+        onNeedRefresh() {
+          console.info('[Elderglen] New version available.');
+        },
+        onOfflineReady() {
+          console.info('[Elderglen] Offline cache active.');
+        },
+        onRegisterError(err) {
+          console.warn('[Elderglen] PWA registration deferred/skipped:', err);
+        },
+      });
+    } catch (err) {
+      console.warn('[Elderglen] Service worker registration error:', err);
+    }
+  });
+}

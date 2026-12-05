@@ -62,7 +62,7 @@ export const AgeVerificationModal: React.FC<AgeVerificationModalProps> = ({
       }
 
       const link = document.createElement('a');
-      link.href = '/api/download/18plus-apk?verified=true';
+      link.href = `/api/download/18plus-apk?verified=true&v=${VERSION_NAME}`;
       link.download = 'elderglen-shattered-realms-online-world-18plus.apk';
       document.body.appendChild(link);
       link.click();
@@ -71,7 +71,7 @@ export const AgeVerificationModal: React.FC<AgeVerificationModalProps> = ({
       onClose();
     } catch {
       const link = document.createElement('a');
-      link.href = '/downloads/elderglen-shattered-realms-online-world-18plus.apk';
+      link.href = `/downloads/elderglen-shattered-realms-online-world-18plus.apk?v=${VERSION_NAME}`;
       link.download = 'elderglen-shattered-realms-online-world-18plus.apk';
       document.body.appendChild(link);
       link.click();

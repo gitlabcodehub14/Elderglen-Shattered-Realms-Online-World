@@ -13,6 +13,8 @@ import { BiomesPage } from './components/website/BiomesPage';
 import { RealmsPage } from './components/website/RealmsPage';
 import { WebsiteFooter } from './components/website/WebsiteFooter';
 import { BrowserSwipeCautionModal } from './components/BrowserSwipeCautionModal';
+import { GameLoadingOverlay } from './components/GameLoadingOverlay';
+import { RotateDeviceOverlay, isScreenClippedOrCutOff } from './components/RotateDeviceOverlay';
 import { OfflineIndicator } from './components/PWAInstallBanner';
 import {
   ITEM_BY_ID,
@@ -177,12 +179,58 @@ export default function App() {
     return hash === '#play' || params?.get('play') === 'true';
   });
 
+  const [isBootstrapping, setIsBootstrapping] = useState<boolean>(() => {
+    const hash = typeof window !== 'undefined' ? window.location.hash.toLowerCase() : '';
+    const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    return hash === '#play' || params?.get('play') === 'true';
+  });
+  const [bootstrapStage, setBootstrapStage] = useState<string>('Initializing WebGL Engine...');
+  const [bootstrapProgress, setBootstrapProgress] = useState<number>(20);
+
+  const [screenClipped, setScreenClipped] = useState<boolean>(() => isScreenClippedOrCutOff());
+  const [rotationOverride, setRotationOverride] = useState<boolean>(false);
+  const isRotationBlocked = screenClipped && !rotationOverride;
+
+  // Monitor orientation and viewport size to detect screen clipping in real time
+  useEffect(() => {
+    const handleOrientationOrResize = () => {
+      const clipped = isScreenClippedOrCutOff();
+      setScreenClipped(clipped);
+      if (!clipped) {
+        setRotationOverride(false);
+        if (engineRef.current && appMode === 'game') {
+          engineRef.current.resize();
+        }
+      }
+    };
+
+    window.addEventListener('resize', handleOrientationOrResize, { passive: true });
+    window.addEventListener('orientationchange', handleOrientationOrResize, { passive: true });
+    const screenOrientation = window.screen?.orientation;
+    if (screenOrientation && typeof screenOrientation.addEventListener === 'function') {
+      screenOrientation.addEventListener('change', handleOrientationOrResize);
+    }
+
+    return () => {
+      window.removeEventListener('resize', handleOrientationOrResize);
+      window.removeEventListener('orientationchange', handleOrientationOrResize);
+      if (screenOrientation && typeof screenOrientation.removeEventListener === 'function') {
+        screenOrientation.removeEventListener('change', handleOrientationOrResize);
+      }
+    };
+  }, [appMode]);
+
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.toLowerCase();
       if (hash === '#play') {
         setAppMode('game');
         setShowCautionModal(true);
+        if (!engineRef.current) {
+          setIsBootstrapping(true);
+          setBootstrapStage('Initializing WebGL Engine...');
+          setBootstrapProgress(20);
+        }
       } else if (hash === '#downloads') {
         setAppMode('website');
         setWebsiteTab('downloads');
@@ -208,6 +256,11 @@ export default function App() {
     }
     setAppMode('game');
     setShowCautionModal(true);
+    if (!engineRef.current) {
+      setIsBootstrapping(true);
+      setBootstrapStage('Initializing WebGL Engine...');
+      setBootstrapProgress(20);
+    }
     window.location.hash = 'play';
   }, []);
 
@@ -424,50 +477,120 @@ export default function App() {
     [pushNotice]
   );
 
-  // Mount Three.js 3D/2.5D WorldEngine
+  // Mount Three.js 3D/2.5D WorldEngine with progressive bootstrapping visual feedback
   useEffect(() => {
+    if (appMode !== 'game') {
+      if (engineRef.current) {
+        engineRef.current.setPaused(true);
+      }
+      return;
+    }
+
+    // Automatically pause the loading process if the screen is clipped or cut off in portrait
+    if (isRotationBlocked) {
+      if (engineRef.current) {
+        engineRef.current.setPaused(true);
+      }
+      setBootstrapStage('Loading Paused — Rotate Device to Landscape');
+      return;
+    }
+
     const mountEl = canvasMountRef.current;
-    if (!mountEl || engineRef.current) return;
+    if (!mountEl) return;
 
-    const engine = new WorldEngine(mountEl, playerRef.current, {
-      onHudUpdate: (snap) => setHud(snap),
-      onGainXp: (amt, sk, sxp) => applyGainXp(amt, sk, sxp),
-      onGainGold: (g) => setPlayer((p) => ({ ...p, gold: p.gold + g })),
-      onLootItem: (id, qty) => applyLootItem(id, qty),
-      onDamagePlayer: (d) => handleDamagePlayer(d),
-      onMonsterKilled: (tpl) => handleMonsterKilled(tpl),
-      onConsumePrism: handleConsumePrism,
-      onCaptureCompanion: handleCaptureCompanion,
-      onCompanionAssist: handleCompanionAssist,
-      onZoneChanged: (zoneId, zoneName) => {
-        setPlayer((prev) => {
-          const discoveredZones = prev.story.discoveredZones.includes(zoneId)
-            ? prev.story.discoveredZones
-            : [...prev.story.discoveredZones, zoneId];
-          return {
-            ...prev,
-            currentZone: zoneId,
-            story: { ...prev.story, discoveredZones },
-          };
-        });
-        pushNotice(`Entered ${zoneName}`, 'info');
-      },
-      onNotify: (msg, tone) => pushNotice(msg, tone),
-      onBossDamageNetwork: (bossId, damage) => {
-        onlinePluginRef.current?.sendBossDamage(bossId, damage);
-      },
-      onPositionBroadcast: (x, y, z, ry, anim, zone) => {
-        playerRef.current.position = { x, y, z, ry };
-        onlinePluginRef.current?.sendPosition(x, y, z, ry, anim, zone);
-      },
-    });
+    if (engineRef.current) {
+      engineRef.current.setPaused(false);
+      engineRef.current.resize();
+      return;
+    }
 
-    engineRef.current = engine;
+    let isCancelled = false;
+    setIsBootstrapping(true);
+    setBootstrapStage('Initializing WebGL Engine...');
+    setBootstrapProgress(20);
+
+    const t1 = window.setTimeout(() => {
+      if (isCancelled) return;
+      setBootstrapStage('Generating 3D Terrain & Shaders...');
+      setBootstrapProgress(45);
+    }, 90);
+
+    const t2 = window.setTimeout(() => {
+      if (isCancelled) return;
+      const currentMount = canvasMountRef.current;
+      if (!currentMount || engineRef.current) return;
+
+      setBootstrapStage('Populating Biomes, Wildlife & NPCs...');
+      setBootstrapProgress(70);
+
+      const engine = new WorldEngine(currentMount, playerRef.current, {
+        onHudUpdate: (snap) => setHud(snap),
+        onGainXp: (amt, sk, sxp) => applyGainXp(amt, sk, sxp),
+        onGainGold: (g) => setPlayer((p) => ({ ...p, gold: p.gold + g })),
+        onLootItem: (id, qty) => applyLootItem(id, qty),
+        onDamagePlayer: (d) => handleDamagePlayer(d),
+        onMonsterKilled: (tpl) => handleMonsterKilled(tpl),
+        onConsumePrism: handleConsumePrism,
+        onCaptureCompanion: handleCaptureCompanion,
+        onCompanionAssist: handleCompanionAssist,
+        onZoneChanged: (zoneId, zoneName) => {
+          setPlayer((prev) => {
+            const discoveredZones = prev.story.discoveredZones.includes(zoneId)
+              ? prev.story.discoveredZones
+              : [...prev.story.discoveredZones, zoneId];
+            return {
+              ...prev,
+              currentZone: zoneId,
+              story: { ...prev.story, discoveredZones },
+            };
+          });
+          pushNotice(`Entered ${zoneName}`, 'info');
+        },
+        onNotify: (msg, tone) => pushNotice(msg, tone),
+        onBossDamageNetwork: (bossId, damage) => {
+          onlinePluginRef.current?.sendBossDamage(bossId, damage);
+        },
+        onPositionBroadcast: (x, y, z, ry, anim, zone) => {
+          playerRef.current.position = { x, y, z, ry };
+          onlinePluginRef.current?.sendPosition(x, y, z, ry, anim, zone);
+        },
+      });
+
+      engineRef.current = engine;
+      engine.resize();
+
+      setBootstrapStage('Synchronizing Realm Services...');
+      setBootstrapProgress(92);
+
+      const t3 = window.setTimeout(() => {
+        if (isCancelled) return;
+        setBootstrapStage('Realm Ready!');
+        setBootstrapProgress(100);
+        window.setTimeout(() => {
+          if (!isCancelled) {
+            setIsBootstrapping(false);
+          }
+        }, 280);
+      }, 140);
+
+      pendingT3 = t3;
+    }, 200);
+
+    let pendingT3: number | undefined;
+
     return () => {
-      engine.dispose();
-      engineRef.current = null;
+      isCancelled = true;
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      if (pendingT3) window.clearTimeout(pendingT3);
+      if (engineRef.current) {
+        engineRef.current.dispose();
+        engineRef.current = null;
+      }
     };
   }, [
+    appMode,
+    isRotationBlocked,
     applyGainXp,
     applyLootItem,
     handleCaptureCompanion,
@@ -489,13 +612,15 @@ export default function App() {
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) return;
-    if (appMode === 'website') {
+    if (appMode === 'website' || isRotationBlocked) {
       engine.setPaused(true);
       return;
     }
+    engine.setPaused(false);
+    engine.resize();
     engine.setTitlePanorama(phase === 'title');
     engine.setPaused(Boolean(activeNpcId || activeShopId || codexTab));
-  }, [appMode, phase, activeNpcId, activeShopId, codexTab]);
+  }, [appMode, isRotationBlocked, phase, activeNpcId, activeShopId, codexTab]);
 
   useEffect(() => {
     if (phase !== 'playing') return;
@@ -930,8 +1055,25 @@ export default function App() {
       >
         <div ref={canvasMountRef} className="fixed inset-0 w-full h-full" />
 
+        {/* Loading State Visual Indicator */}
+        <GameLoadingOverlay
+          isBootstrapping={isBootstrapping}
+          stage={bootstrapStage}
+          progress={bootstrapProgress}
+          isOnlineMode={player.settings.onlineMode !== false}
+          onForceContinue={() => setIsBootstrapping(false)}
+        />
+
+        {/* Screen Clipping / Rotation Pause Overlay */}
+        {appMode === 'game' && isRotationBlocked && (
+          <RotateDeviceOverlay
+            isLoadingPhase={isBootstrapping}
+            onDismissOverride={() => setRotationOverride(true)}
+          />
+        )}
+
         {/* Browser Top Swipe Caution Popup Modal */}
-        {showCautionModal && (
+        {!isBootstrapping && !isRotationBlocked && showCautionModal && (
           <BrowserSwipeCautionModal
             onDismiss={() => setShowCautionModal(false)}
             onExitToWebsite={() => handleExitToWebsite('downloads')}
@@ -939,7 +1081,7 @@ export default function App() {
         )}
 
         {/* Daily Login Reward Modal */}
-        {!showCautionModal && dailyReward && (
+        {!isBootstrapping && !isRotationBlocked && !showCautionModal && dailyReward && (
           <DailyRewardModal
             reward={dailyReward}
             onClose={() => setDailyReward(null)}
