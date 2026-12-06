@@ -426,9 +426,7 @@ async function startServer() {
   app.get('/downloads/Elderglen.apk', (_req, res) => {
     res.redirect(302, 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen.apk');
   });
-  app.get('/downloads/Elderglen_Mature18.apk', (_req, res) => {
-    res.redirect(302, 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen_Mature18.apk');
-  });
+  app.get('/downloads/Elderglen_Mature18.apk', handleProtected18PlusDownload);
 
   app.get('/api/rooms', (_req, res) => {
     const summary = Array.from(rooms.values()).map((r) => ({
@@ -874,8 +872,21 @@ Respond strictly in character in 2-3 concise, atmospheric, engaging sentences. D
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        setHeaders: (res, filePath) => {
+          if (
+            filePath.endsWith('index.html') ||
+            filePath.endsWith('sw.js') ||
+            filePath.endsWith('manifest.webmanifest')
+          ) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

@@ -11,7 +11,12 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     try {
       registerSW({
-        immediate: false,
+        immediate: true,
+        onRegisteredSW(_swUrl, registration) {
+          if (registration) {
+            void registration.update().catch(() => {});
+          }
+        },
         onNeedRefresh() {
           console.info('[Elderglen] New version available.');
         },

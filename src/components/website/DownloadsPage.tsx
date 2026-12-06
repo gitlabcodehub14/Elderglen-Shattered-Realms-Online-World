@@ -275,7 +275,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
       {/* Honest Install Guidance */}
       <div className="pro-surface rounded-xl p-5 text-xs sm:text-sm text-slate-300 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <span>
-          <strong className="text-white">Android Tip:</strong> Use <strong>Direct Link (New Tab)</strong> for a direct HTTPS download, or open your saved <span className="font-mono-num">.apk</span> from your phone&apos;s <strong>Files / Downloads</strong> app (instead of tapping &ldquo;Open&rdquo; on Chrome&apos;s popup).
+          <strong className="text-white">Android Tip:</strong> Use <strong>Direct Link (GitHub)</strong> for Citadel, or complete <strong>18+ Age Verification</strong> for Frontier, then open your saved <span className="font-mono-num">.apk</span> from your phone&apos;s <strong>Files / Downloads</strong> app.
         </span>
         <span className="font-mono-num text-amber-300/90 shrink-0">
           v{VERSION_NAME} (Build {VERSION_CODE})
