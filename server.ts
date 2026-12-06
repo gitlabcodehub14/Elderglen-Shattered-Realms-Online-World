@@ -264,28 +264,28 @@ async function startServer() {
           id: 'android-pg13',
           platform: 'Android',
           title: 'Android APK (PG-13 Citadel Edition)',
-          filename: 'elderglen-shattered-realms-online-world-pg13.apk',
-          url: '/downloads/elderglen-shattered-realms-online-world-pg13.apk',
+          filename: 'Elderglen.apk',
+          url: 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen.apk',
           rating: 'PG-13',
           sizeBytes: fileSize('elderglen-shattered-realms-online-world-pg13.apk'),
-          description: 'Compiled & signed (v1/v2/v3) Android APK package with standard Citadel graphics, dialog, and WebGL engine.',
+          description: 'Release Android APK on GitHub with standard Citadel graphics, dialog, and WebGL engine.',
         },
         {
           id: 'android-18plus',
           platform: 'Android',
           title: 'Android APK (18+ Frontier Edition)',
-          filename: 'elderglen-shattered-realms-online-world-18plus.apk',
-          url: '/downloads/elderglen-shattered-realms-online-world-18plus.apk',
+          filename: 'Elderglen_Mature18.apk',
+          url: 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen_Mature18.apk',
           rating: '18+',
           sizeBytes: fileSize('elderglen-shattered-realms-online-world-18plus.apk'),
-          description: 'Compiled & signed (v1/v2/v3) Android APK package with mature frontier fantasy dialog, visuals, and shaders.',
+          description: 'Release Android APK on GitHub with mature frontier fantasy dialog, visuals, and shaders.',
         },
         {
           id: 'apple-ios-webclip',
           platform: 'iOS / Apple',
           title: 'Apple iOS Home Screen App Profile (.mobileconfig)',
           filename: 'elderglen-ios-webclip.mobileconfig',
-          url: '/downloads/elderglen-ios-webclip.mobileconfig',
+          url: 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/blob/main/public/downloads/elderglen-ios-webclip.mobileconfig',
           rating: 'Universal',
           sizeBytes: fileSize('elderglen-ios-webclip.mobileconfig'),
           description: 'Direct Apple iOS/iPadOS Web Clip configuration profile for instant full-screen installation without Xcode.',
@@ -305,7 +305,7 @@ async function startServer() {
           platform: 'PC / Chrome',
           title: 'Chrome Browser Web Launcher (.html)',
           filename: 'elderglen-chrome-web-app.html',
-          url: '/downloads/elderglen-chrome-web-app.html',
+          url: 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/blob/main/public/downloads/elderglen-chrome-web-app.html',
           rating: 'Universal',
           sizeBytes: fileSize('elderglen-chrome-web-app.html'),
           description: 'Direct launcher file pre-bound to this live realm URL for Chrome & Chromium on desktop or mobile.',
@@ -419,17 +419,16 @@ async function startServer() {
       });
     }
 
-    const apkPath = path.resolve(__dirname, 'public/downloads/elderglen-shattered-realms-online-world-18plus.apk');
-    if (!fs.existsSync(apkPath)) {
-      return res.status(404).json({ ok: false, error: 'FILE_NOT_FOUND' });
-    }
-
-    res.setHeader('Content-Type', 'application/vnd.android.package-archive');
-    res.setHeader('Cache-Control', 'no-store');
-    return res.download(apkPath, 'elderglen-shattered-realms-online-world-18plus.apk');
+    return res.redirect(302, 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen_Mature18.apk');
   };
   app.get('/api/download/18plus-kit', handleProtected18PlusDownload);
   app.get('/api/download/18plus-apk', handleProtected18PlusDownload);
+  app.get('/downloads/Elderglen.apk', (_req, res) => {
+    res.redirect(302, 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen.apk');
+  });
+  app.get('/downloads/Elderglen_Mature18.apk', (_req, res) => {
+    res.redirect(302, 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen_Mature18.apk');
+  });
 
   app.get('/api/rooms', (_req, res) => {
     const summary = Array.from(rooms.values()).map((r) => ({

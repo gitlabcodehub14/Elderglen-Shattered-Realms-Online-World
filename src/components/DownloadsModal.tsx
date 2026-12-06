@@ -3,6 +3,7 @@ import { Download, Smartphone, Apple, Monitor, X, ExternalLink, Info } from 'luc
 import { VERSION_NAME } from '../version';
 import { handleSafeDownloadClick, type DownloadMethod } from '../utils/safeDownload';
 import { PWAInstallButton } from './PWAInstallBanner';
+import { AgeVerificationModal } from './AgeVerificationModal';
 
 interface DownloadsModalProps {
   onClose: () => void;
@@ -25,7 +26,7 @@ const DOWNLOAD_ITEMS: DownloadItem[] = [
     platform: 'pc',
     title: 'Chrome & Mobile Launcher',
     filename: 'elderglen-chrome-web-app.html',
-    url: '/downloads/elderglen-chrome-web-app.html',
+    url: 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/blob/main/public/downloads/elderglen-chrome-web-app.html',
     ratingLabel: 'Instant Web',
     ratingColor: 'text-amber-400',
     description: 'Pre-linked standalone HTML launcher file that connects directly to this live realm URL.',
@@ -34,28 +35,28 @@ const DOWNLOAD_ITEMS: DownloadItem[] = [
     id: 'apk-pg13',
     platform: 'android',
     title: 'Signed Android APK · Citadel',
-    filename: 'elderglen-shattered-realms-online-world-pg13.apk',
-    url: '/downloads/elderglen-shattered-realms-online-world-pg13.apk',
-    ratingLabel: 'PG-13 · Signed',
+    filename: 'Elderglen.apk',
+    url: 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen.apk',
+    ratingLabel: 'PG-13 · GitHub',
     ratingColor: 'text-emerald-400',
-    description: 'Compiled (aapt2) & signed (v1/v2/v3) Android APK package with standard Citadel graphics and WebGL gameplay.',
+    description: 'Citadel Edition release APK on GitHub with standard graphics, sanctuary zones, and WebGL gameplay.',
   },
   {
     id: 'apk-18plus',
     platform: 'android',
     title: 'Signed Android APK · Frontier',
-    filename: 'elderglen-shattered-realms-online-world-18plus.apk',
-    url: '/downloads/elderglen-shattered-realms-online-world-18plus.apk',
-    ratingLabel: '18+ · Signed',
+    filename: 'Elderglen_Mature18.apk',
+    url: 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen_Mature18.apk',
+    ratingLabel: '18+ · GitHub',
     ratingColor: 'text-rose-400',
-    description: 'Compiled (aapt2) & signed (v1/v2/v3) Android APK with dark fantasy combat shaders and mature dialogue.',
+    description: 'Frontier Mature Edition release APK on GitHub with dark fantasy shaders and mature dialogue for adults 18+.',
   },
   {
     id: 'ios-webclip',
     platform: 'ios',
     title: 'Apple iOS Web Clip Profile',
     filename: 'elderglen-ios-webclip.mobileconfig',
-    url: '/downloads/elderglen-ios-webclip.mobileconfig',
+    url: 'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/blob/main/public/downloads/elderglen-ios-webclip.mobileconfig',
     ratingLabel: 'iOS Instant',
     ratingColor: 'text-sky-400',
     description: 'Direct iPhone/iPad Home Screen Web Clip configuration profile for instant full-screen install.',
@@ -74,6 +75,7 @@ const DOWNLOAD_ITEMS: DownloadItem[] = [
 
 export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
   const [downloadedApk, setDownloadedApk] = useState<{ filename: string; method: DownloadMethod } | null>(null);
+  const [showAgeVerification, setShowAgeVerification] = useState<boolean>(false);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-5 pointer-events-auto backdrop-blur-sm animate-fade-in">
@@ -157,38 +159,59 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <a
-                    href={item.url}
-                    download={item.filename}
-                    onClick={(e) =>
-                      handleSafeDownloadClick(
-                        e,
-                        item.url,
-                        item.filename,
-                        item.platform === 'android'
-                          ? (method) => setDownloadedApk({ filename: item.filename, method })
-                          : undefined
-                      )
-                    }
-                    className={`w-full min-h-[42px] px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer ${
-                      item.id === 'apk-18plus'
-                        ? 'bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-500/35'
-                        : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                    }`}
-                  >
-                    <Download className="w-4 h-4 shrink-0" />
-                    <span>{item.id === 'apk-18plus' ? 'Download 18+ APK' : 'Download'}</span>
-                  </a>
-                  {item.platform === 'android' && (
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white border border-white/10 font-semibold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                      <span>Direct Link (New Tab)</span>
-                    </a>
+                  {item.id === 'apk-18plus' ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setShowAgeVerification(true)}
+                        className="w-full min-h-[42px] px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-500/35"
+                      >
+                        <Download className="w-4 h-4 shrink-0" />
+                        <span>Download Frontier APK (18+)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowAgeVerification(true)}
+                        className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white border border-white/10 font-semibold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                        <span>Verify Age (18+)</span>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <a
+                        href={item.url}
+                        target={item.url.startsWith('http') ? '_blank' : undefined}
+                        rel={item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                        download={item.url.startsWith('http') ? undefined : item.filename}
+                        onClick={(e) =>
+                          handleSafeDownloadClick(
+                            e,
+                            item.url,
+                            item.filename,
+                            item.platform === 'android'
+                              ? (method) => setDownloadedApk({ filename: item.filename, method })
+                              : undefined
+                          )
+                        }
+                        className="w-full min-h-[42px] px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer bg-amber-500 hover:bg-amber-400 text-slate-950"
+                      >
+                        <Download className="w-4 h-4 shrink-0" />
+                        <span>{item.id === 'apk-pg13' ? 'Download Citadel APK' : 'Download'}</span>
+                      </a>
+                      {item.platform === 'android' && (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white border border-white/10 font-semibold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                          <span>Direct Link (GitHub)</span>
+                        </a>
+                      )}
+                    </>
                   )}
                 </div>
               </div>
@@ -196,6 +219,19 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ onClose }) => {
           </div>
         </div>
       </div>
+
+      {showAgeVerification && (
+        <AgeVerificationModal
+          onClose={() => setShowAgeVerification(false)}
+          onSelectPg13Instead={() => {
+            window.open(
+              'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen.apk',
+              '_blank',
+              'noopener,noreferrer'
+            );
+          }}
+        />
+      )}
     </div>
   );
 };

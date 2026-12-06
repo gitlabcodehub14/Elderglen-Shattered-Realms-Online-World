@@ -76,6 +76,11 @@ export async function downloadFileSafely(
   url: string,
   filename: string
 ): Promise<DownloadMethod> {
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return 'direct';
+  }
+
   const mime = getMimeType(filename);
 
   try {
@@ -127,6 +132,10 @@ export function handleSafeDownloadClick(
   filename: string,
   onCompleted?: (method: DownloadMethod) => void
 ): void {
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    onCompleted?.('direct');
+    return;
+  }
   if (isTopLevelContext()) {
     onCompleted?.('direct');
     return;

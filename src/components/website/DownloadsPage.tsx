@@ -3,6 +3,7 @@ import { Download, Smartphone, Apple, Play, FolderArchive, Sparkles, ExternalLin
 import { VERSION_NAME, VERSION_CODE } from '../../version';
 import { handleSafeDownloadClick, type DownloadMethod } from '../../utils/safeDownload';
 import { PWAInstallButton } from '../PWAInstallBanner';
+import { AgeVerificationModal } from '../AgeVerificationModal';
 
 interface DownloadsPageProps {
   onPlayNow: () => void;
@@ -10,6 +11,7 @@ interface DownloadsPageProps {
 
 export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
   const [downloadedApk, setDownloadedApk] = useState<{ filename: string; method: DownloadMethod } | null>(null);
+  const [showAgeVerification, setShowAgeVerification] = useState<boolean>(false);
 
   return (
     <div className="py-12 lg:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
@@ -87,6 +89,22 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               label="Install App Now"
               className="flex-1 min-h-[46px] px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-lg"
             />
+            <a
+              href="https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/blob/main/public/downloads/elderglen-chrome-web-app.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) =>
+                handleSafeDownloadClick(
+                  e,
+                  'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/blob/main/public/downloads/elderglen-chrome-web-app.html',
+                  'elderglen-chrome-web-app.html'
+                )
+              }
+              className="min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/35 font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Download className="w-4 h-4 shrink-0" />
+              <span>Web App (.html)</span>
+            </a>
             <button
               type="button"
               onClick={onPlayNow}
@@ -122,12 +140,13 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
 
           <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-white/[0.08]">
             <a
-              href="/downloads/elderglen-ios-webclip.mobileconfig"
-              download="elderglen-ios-webclip.mobileconfig"
+              href="https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/blob/main/public/downloads/elderglen-ios-webclip.mobileconfig"
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={(e) =>
                 handleSafeDownloadClick(
                   e,
-                  '/downloads/elderglen-ios-webclip.mobileconfig',
+                  'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/blob/main/public/downloads/elderglen-ios-webclip.mobileconfig',
                   'elderglen-ios-webclip.mobileconfig'
                 )
               }
@@ -178,16 +197,17 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
 
           <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row gap-2.5">
             <a
-              href="/downloads/elderglen-shattered-realms-online-world-pg13.apk"
-              download="elderglen-shattered-realms-online-world-pg13.apk"
+              href="https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen.apk"
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={(e) =>
                 handleSafeDownloadClick(
                   e,
-                  '/downloads/elderglen-shattered-realms-online-world-pg13.apk',
-                  'elderglen-shattered-realms-online-world-pg13.apk',
+                  'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen.apk',
+                  'Elderglen.apk',
                   (method) =>
                     setDownloadedApk({
-                      filename: 'elderglen-shattered-realms-online-world-pg13.apk',
+                      filename: 'Elderglen.apk',
                       method,
                     })
                 )
@@ -198,13 +218,13 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
               <span>Download Citadel APK</span>
             </a>
             <a
-              href="/downloads/elderglen-shattered-realms-online-world-pg13.apk"
+              href="https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen.apk"
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white border border-white/15 font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-              <span>Direct Link (New Tab)</span>
+              <span>Direct Link (GitHub)</span>
             </a>
           </div>
         </div>
@@ -232,35 +252,22 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
           </div>
 
           <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row gap-2.5">
-            <a
-              href="/downloads/elderglen-shattered-realms-online-world-18plus.apk"
-              download="elderglen-shattered-realms-online-world-18plus.apk"
-              onClick={(e) =>
-                handleSafeDownloadClick(
-                  e,
-                  '/downloads/elderglen-shattered-realms-online-world-18plus.apk',
-                  'elderglen-shattered-realms-online-world-18plus.apk',
-                  (method) =>
-                    setDownloadedApk({
-                      filename: 'elderglen-shattered-realms-online-world-18plus.apk',
-                      method,
-                    })
-                )
-              }
+            <button
+              type="button"
+              onClick={() => setShowAgeVerification(true)}
               className="flex-1 min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-500/35 font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4 shrink-0" />
               <span>Download Frontier APK (18+)</span>
-            </a>
-            <a
-              href="/downloads/elderglen-shattered-realms-online-world-18plus.apk"
-              target="_blank"
-              rel="noopener noreferrer"
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAgeVerification(true)}
               className="min-h-[46px] px-4 py-2.5 rounded-lg bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white border border-white/15 font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-              <span>Direct Link (New Tab)</span>
-            </a>
+              <span>Verify Age (18+)</span>
+            </button>
           </div>
         </div>
       </div>
@@ -274,6 +281,19 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onPlayNow }) => {
           v{VERSION_NAME} (Build {VERSION_CODE})
         </span>
       </div>
+
+      {showAgeVerification && (
+        <AgeVerificationModal
+          onClose={() => setShowAgeVerification(false)}
+          onSelectPg13Instead={() => {
+            window.open(
+              'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen.apk',
+              '_blank',
+              'noopener,noreferrer'
+            );
+          }}
+        />
+      )}
     </div>
   );
 };

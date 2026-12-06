@@ -18,6 +18,10 @@ export const AgeVerificationModal: React.FC<AgeVerificationModalProps> = ({
   const [waivedLegal, setWaivedLegal] = useState<boolean>(false);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
   const [verificationError, setVerificationError] = useState<string>('');
+  const [verifiedUnlocked, setVerifiedUnlocked] = useState<boolean>(false);
+
+  const frontierUrl =
+    'https://github.com/gitlabcodehub14/Elderglen-Shattered-Realms-Online-World/raw/refs/heads/main/public/downloads/Elderglen_Mature18.apk';
 
   const currentYear = 2026;
   const currentMonth = 12;
@@ -61,22 +65,19 @@ export const AgeVerificationModal: React.FC<AgeVerificationModalProps> = ({
         return;
       }
 
-      const link = document.createElement('a');
-      link.href = `/api/download/18plus-apk?verified=true&v=${VERSION_NAME}`;
-      link.download = 'elderglen-shattered-realms-online-world-18plus.apk';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      onClose();
+      const popup = window.open(frontierUrl, '_blank', 'noopener,noreferrer');
+      if (popup) {
+        onClose();
+      } else {
+        setVerifiedUnlocked(true);
+      }
     } catch {
-      const link = document.createElement('a');
-      link.href = `/downloads/elderglen-shattered-realms-online-world-18plus.apk?v=${VERSION_NAME}`;
-      link.download = 'elderglen-shattered-realms-online-world-18plus.apk';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      onClose();
+      const popup = window.open(frontierUrl, '_blank', 'noopener,noreferrer');
+      if (popup) {
+        onClose();
+      } else {
+        setVerifiedUnlocked(true);
+      }
     } finally {
       setIsVerifying(false);
     }
@@ -191,6 +192,12 @@ export const AgeVerificationModal: React.FC<AgeVerificationModalProps> = ({
           {verificationError && (
             <div className="text-xs text-rose-400 font-medium">{verificationError}</div>
           )}
+
+          {verifiedUnlocked && (
+            <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/35 p-3 text-xs text-emerald-200">
+              Age verified! Click <strong>Download Frontier APK</strong> below to start your download.
+            </div>
+          )}
         </div>
 
         <div className="px-6 py-4 border-t border-white/10 bg-[#0b1019] flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -210,19 +217,32 @@ export const AgeVerificationModal: React.FC<AgeVerificationModalProps> = ({
             <span />
           )}
 
-          <button
-            type="button"
-            disabled={!canProceed || isVerifying}
-            onClick={handleConfirmAndDownload}
-            className={`w-full sm:w-auto min-h-[42px] px-5 py-2 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${
-              canProceed && !isVerifying
-                ? 'bg-rose-600 hover:bg-rose-500 text-white cursor-pointer'
-                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-            }`}
-          >
-            <Download className="w-4 h-4" />
-            <span>{isVerifying ? 'Verifying...' : 'Verify & Download'}</span>
-          </button>
+          {verifiedUnlocked ? (
+            <a
+              href={frontierUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onClose}
+              className="w-full sm:w-auto min-h-[42px] px-5 py-2 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors bg-rose-600 hover:bg-rose-500 text-white cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download Frontier APK</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled={!canProceed || isVerifying}
+              onClick={handleConfirmAndDownload}
+              className={`w-full sm:w-auto min-h-[42px] px-5 py-2 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${
+                canProceed && !isVerifying
+                  ? 'bg-rose-600 hover:bg-rose-500 text-white cursor-pointer'
+                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              }`}
+            >
+              <Download className="w-4 h-4" />
+              <span>{isVerifying ? 'Verifying...' : 'Verify & Download'}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>
